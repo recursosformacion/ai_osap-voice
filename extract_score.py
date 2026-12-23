@@ -3,18 +3,25 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
-from music21 import chord, converter, meter, note, tempo
+from music21 import chord, converter, meter, note, stream, tempo
 
 PROFILES_FILE = Path(__file__).with_name("score_profiles.json")
 
 
 def _first_time_signature(score: Any, part: Any) -> meter.TimeSignature:
-    for stream in (part, score):
-        signatures = list(stream.recurse().getElementsByClass(meter.TimeSignature))
+    for source in (part, score):
+        signatures = list(source.recurse().getElementsByClass(meter.TimeSignature))
         if signatures:
+            unique = {(item.numerator, item.denominator) for item in signatures}
+            if len(unique) > 1:
+                raise ValueError(
+                    "The score contains time-signature changes. "
+                    "This extractor currently requires one constant meter."
+                )
             return signatures[0]
     raise ValueError("The MusicXML does not declare a time signature.")
 
@@ -37,7 +44,7 @@ def _resolve_part(parts: list[Any], part_choice: str) -> tuple[int, Any]:
     )
 
 
-def _read_score_tempo(score: Any) -> float | None:
+def _read_score_tempo(score: Any, allow_changes: bool = False) -> float | None:
     marks = list(score.flatten().getElementsByClass(tempo.MetronomeMark))
     values = []
     for mark in marks:
@@ -45,8 +52,10 @@ def _read_score_tempo(score: Any) -> float | None:
         if value and value > 0 and value not in values:
             values.append(float(value))
     if len(values) > 1:
+        if allow_changes:
+            return None
         raise ValueError(
-            "The score contains tempo changes. Supply --bpm to set one constant rehearsal tempo."
+            "The score contains tempo changes. Supply --bpm to use one constant rehearsal tempo."
         )
     return values[0] if values else None
 
@@ -56,6 +65,55 @@ def _profile(path: Path) -> dict[str, Any]:
         return {}
     profiles = json.loads(PROFILES_FILE.read_text(encoding="utf-8"))
     return profiles.get(path.name, {})
+
+
+def _measure_number(element: Any) -> int | None:
+    value = getattr(element, "measureNumber", None)
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _measure_selection(part: Any, first_measure: int | None,
+                       measure_count: int | None) -> tuple[set[int] | None, float, float | None]:
+    """Return selected measure numbers, absolute start offset and absolute end offset."""
+    if first_measure is None and measure_count is None:
+        return None, 0.0, None
+
+    start = first_measure or 1
+    if start < 1 or (measure_count is not None and measure_count < 1):
+        raise ValueError("Measure numbers and measure count must be positive.")
+
+    measures = list(part.getElementsByClass(stream.Measure))
+    numbered: dict[int, Any] = {}
+    for measure_obj in measures:
+        try:
+            number = int(measure_obj.number)
+        except (TypeError, ValueError):
+            continue
+        numbered[number] = measure_obj
+
+    if start not in numbered:
+        available = ", ".join(str(n) for n in sorted(numbered))
+        raise ValueError(f"Measure {start} was not found. Available numbered measures: {available}")
+
+    end = start + measure_count - 1 if measure_count is not None else max(numbered)
+    selected_numbers = {n for n in numbered if start <= n <= end}
+    if not selected_numbers:
+        raise ValueError(f"No measures found in the requested range {start}..{end}.")
+
+    first_obj = numbered[min(selected_numbers)]
+    last_obj = numbered[max(selected_numbers)]
+    absolute_start = float(first_obj.getOffsetBySite(part))
+    next_numbers = [n for n in numbered if n > max(selected_numbers)]
+    if next_numbers:
+        absolute_end = float(numbered[min(next_numbers)].getOffsetBySite(part))
+    else:
+        absolute_end = float(last_obj.getOffsetBySite(part)) + float(
+            max(last_obj.duration.quarterLength, last_obj.barDuration.quarterLength)
+        )
+    return selected_numbers, absolute_start, absolute_end
 
 
 def list_parts(path: Path) -> list[dict[str, Any]]:
@@ -73,28 +131,29 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
         raise ValueError("No parts were found in the MusicXML.")
     part_number, part = _resolve_part(parts, part_choice)
     ts = _first_time_signature(score, part)
-    score_bpm = _read_score_tempo(score)
+    score_bpm = _read_score_tempo(score, allow_changes=bpm is not None)
     effective_bpm = float(bpm if bpm is not None else score_bpm or 0)
-    if effective_bpm <= 0:
-        raise ValueError("No tempo is marked in the score; set --bpm.")
+    if not math.isfinite(effective_bpm) or effective_bpm <= 0:
+        raise ValueError("No valid tempo is marked in the score; set --bpm to a positive BPM.")
+    if lyric_number < 1:
+        raise ValueError("The MusicXML lyric number must be a positive integer.")
 
-    selected = part
-    if first_measure is not None or measure_count is not None:
-        start = first_measure or 1
-        if start < 1 or (measure_count is not None and measure_count < 1):
-            raise ValueError("Measure numbers and measure count must be positive.")
-        end = start + measure_count - 1 if measure_count is not None else 999999
-        selected = part.measures(start, end)
-
-    events = []
-    for element in selected.flatten().notesAndRests:
-        start_beats = float(element.offset)
+    selected_numbers, clip_start, clip_end = _measure_selection(
+        part, first_measure, measure_count
+    )
+    flat_part = part.flatten()
+    candidates = []
+    for element in flat_part.notesAndRests:
+        measure_number = _measure_number(element)
+        if selected_numbers is not None and measure_number not in selected_numbers:
+            continue
+        absolute_start = float(element.offset)
         duration_beats = float(element.duration.quarterLength)
         if duration_beats <= 0:
             continue
         if isinstance(element, chord.Chord):
             raise ValueError(
-                f"Part {part_number} contains a chord at beat {start_beats}; "
+                f"Part {part_number} contains a chord at beat {absolute_start}; "
                 "select a monophonic vocal part."
             )
         if not isinstance(element, (note.Note, note.Rest)):
@@ -104,21 +163,35 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
              if str(item.number or 1) == str(lyric_number)),
             None,
         )
+        candidates.append((element, absolute_start, duration_beats, lyric))
+
+    if not candidates:
+        raise ValueError(f"No notes or rests found in part {part_number} for the selected measures.")
+
+    if clip_end is None:
+        clip_start = 0.0
+        clip_end = max(start + duration for _, start, duration, _ in candidates)
+
+    events = []
+    for element, absolute_start, duration_beats, lyric in candidates:
+        relative_start = absolute_start - clip_start
         events.append({
-            "start_beats": start_beats,
+            "start_beats": relative_start,
+            "score_start_beats": absolute_start,
             "duration_beats": duration_beats,
-            "start_seconds": start_beats * 60.0 / effective_bpm,
+            "start_seconds": relative_start * 60.0 / effective_bpm,
+            "score_start_seconds": absolute_start * 60.0 / effective_bpm,
             "duration_seconds": duration_beats * 60.0 / effective_bpm,
             "midi": None if element.isRest else int(element.pitch.midi),
             "text": lyric.text if lyric else None,
             "syllabic": lyric.syllabic if lyric else None,
+            "lyric_number": lyric_number if lyric else None,
             "tie": element.tie.type if element.tie else None,
-            "measure": getattr(element, "measureNumber", None),
+            "measure": _measure_number(element),
         })
 
-    if not events:
-        raise ValueError(f"No notes or rests found in part {part_number}.")
-    end_beats = max(e["start_beats"] + e["duration_beats"] for e in events)
+    events.sort(key=lambda event: (event["start_beats"], event["midi"] or -1))
+    clip_duration = max(0.0, clip_end - clip_start)
     return {
         "source": path.name,
         "part": {"number": part_number, "name": part.partName or f"Part {part_number}"},
@@ -128,8 +201,11 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
         "meter": {"numerator": ts.numerator, "denominator": ts.denominator,
                   "display": f"{ts.numerator}/{ts.denominator}",
                   "quarter_beats_per_measure": float(ts.barDuration.quarterLength)},
-        "duration_beats": end_beats,
-        "duration_seconds": end_beats * 60.0 / effective_bpm,
+        "clip": {"first_measure": min(selected_numbers) if selected_numbers else None,
+                 "last_measure": max(selected_numbers) if selected_numbers else None,
+                 "score_start_beats": clip_start},
+        "duration_beats": clip_duration,
+        "duration_seconds": clip_duration * 60.0 / effective_bpm,
         "events": events,
     }
 
