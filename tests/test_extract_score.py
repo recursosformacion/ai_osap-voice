@@ -1,0 +1,80 @@
+"""Regression tests for MusicXML extraction and excerpt timing."""
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from music21 import meter, note, stream
+
+import extract_score
+
+
+class ExtractScoreTests(unittest.TestCase):
+    def make_score(self):
+        score = stream.Score()
+        part = stream.Part()
+        part.partName = "Voz 1"
+
+        first = stream.Measure(number=1)
+        first.insert(0, meter.TimeSignature("2/4"))
+        first.insert(0, note.Note("C4", quarterLength=1))
+        first.insert(1, note.Rest(quarterLength=1))
+
+        second = stream.Measure(number=2)
+        second.insert(0, note.Note("D4", quarterLength=2))
+
+        part.append(first)
+        part.append(second)
+        score.insert(0, part)
+        return score
+
+    def test_excerpt_starts_at_zero_but_keeps_score_position(self):
+        score = self.make_score()
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            result = extract_score.extract(
+                Path("synthetic.musicxml"),
+                part_choice="1",
+                bpm=90,
+                first_measure=2,
+                measure_count=1,
+            )
+
+        self.assertEqual(result["clip"]["score_start_beats"], 2.0)
+        self.assertEqual(result["duration_beats"], 2.0)
+        self.assertEqual(result["events"][0]["start_beats"], 0.0)
+        self.assertEqual(result["events"][0]["score_start_beats"], 2.0)
+        self.assertEqual(result["events"][0]["start_seconds"], 0.0)
+        self.assertAlmostEqual(result["duration_seconds"], 4.0 / 3.0)
+
+    def test_full_score_keeps_final_measure_duration(self):
+        score = self.make_score()
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            result = extract_score.extract(
+                Path("synthetic.musicxml"), part_choice="1", bpm=90
+            )
+
+        self.assertEqual(result["duration_beats"], 4.0)
+        self.assertEqual(result["events"][1]["start_beats"], 2.0)
+
+    def test_rejects_measure_range_beyond_score(self):
+        score = self.make_score()
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            with self.assertRaisesRegex(ValueError, "part ends at measure 2"):
+                extract_score.extract(
+                    Path("synthetic.musicxml"),
+                    part_choice="1",
+                    bpm=90,
+                    first_measure=2,
+                    measure_count=2,
+                )
+
+    def test_rejects_non_positive_tempo(self):
+        score = self.make_score()
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            with self.assertRaisesRegex(ValueError, "positive BPM"):
+                extract_score.extract(
+                    Path("synthetic.musicxml"), part_choice="1", bpm=0
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
