@@ -1,0 +1,16 @@
+{
+  "12 canço de la verge.musicxml": {
+    "default_language": "ca",
+    "default_lyric_number": 1,
+    "languages": {
+      "ca": {
+        "label": "Català",
+        "lyric_number": 1
+      },
+      "en": {
+        "label": "English",
+        "lyric_number": 2
+      }
+    }
+  }
+}
