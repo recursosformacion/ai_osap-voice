@@ -5,7 +5,7 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 ## Estado real
 
 - [x] Lectura de partes, notas, silencios y letra desde MusicXML.
-- [x] Selección de voz y estrofa.
+- [x] Selección de parte de la partitura y estrofa.
 - [x] Compás leído automáticamente de la partitura.
 - [x] Tempo extraído cuando existe; posibilidad de fijar un tempo de ensayo.
 - [x] Línea temporal en pulsos y segundos.
@@ -57,7 +57,7 @@ Extraer la segunda voz y solo ocho compases desde el primero:
 python extract_score.py "12 canço de la verge.musicxml" --part 2 --verse 1 --bpm 90 --from-measure 1 --measures 8 --out build/voz2.json
 ```
 
-También acepta un nombre exacto de parte con `--part "Voz 1"`. El parámetro antiguo `--part` sigue admitido como alias numérico.
+También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad para seleccionar una parte de la partitura.
 
 Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, esta primera versión exige un BPM constante de ensayo. El compás se obtiene de la partitura en ambos casos.
 
