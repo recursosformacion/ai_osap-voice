@@ -1,0 +1,187 @@
+"""Prepare MusicXML lyric events as syllables, words and sustained-vowel spans.
+
+This module deliberately does not synthesize audio or guess phonemes. It preserves
+the score's syllabification and exposes a stable input contract for a future G2P
+( grapheme-to-phoneme ) adapter and singing-synthesis engine.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+ELISION_MARK = "‿"
+
+
+def _components(text: str) -> list[str]:
+    return [piece.strip() for piece in text.split(ELISION_MARK) if piece.strip()]
+
+
+def prepare(data: dict[str, Any],
+            pronunciation_overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    language = (data.get("text") or {}).get("language")
+    if not language:
+        raise ValueError("The extracted score has no language. Re-extract it with --language.")
+    events = data.get("events")
+    if not isinstance(events, list) or not events:
+        raise ValueError("The extracted score contains no musical events.")
+
+    overrides = (pronunciation_overrides or {}).get(language, {})
+    syllables: list[dict[str, Any]] = []
+    words: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    open_word: dict[str, Any] | None = None
+    last_syllable: dict[str, Any] | None = None
+    pending_tie: tuple[int, int] | None = None
+
+    def close_word(incomplete: bool = False) -> None:
+        nonlocal open_word
+        if open_word is None:
+            return
+        word = {
+            "id": f"w{len(words) + 1:04d}",
+            "text": "".join(open_word["parts"]),
+            "syllable_ids": list(open_word["syllable_ids"]),
+            "complete": not incomplete,
+        }
+        words.append(word)
+        if incomplete:
+            warnings.append(
+                f"Word {word['id']} was not closed by a MusicXML 'end' syllable."
+            )
+        open_word = None
+
+    for event_index, event in enumerate(events):
+        text = event.get("text")
+        midi = event.get("midi")
+        tie = event.get("tie")
+
+        if text is None or not str(text).strip():
+            if midi is not None and last_syllable is not None:
+                continuation_kind = "tie" if pending_tie and pending_tie[0] == midi else "melisma"
+                last_syllable["continuations"].append({
+                    "event_index": event_index,
+                    "kind": continuation_kind,
+                    "start_beats": event.get("start_beats"),
+                    "duration_beats": event.get("duration_beats"),
+                    "midi": midi,
+                    "tie": tie,
+                })
+                last_syllable["duration_beats"] += float(event.get("duration_beats") or 0)
+                if continuation_kind == "tie":
+                    last_syllable["tied_event_indices"].append(event_index)
+            if tie in ("start", "continue") and midi is not None:
+                pending_tie = (midi, event_index)
+            elif tie == "stop":
+                pending_tie = None
+            continue
+
+        pending_tie = None
+        text = str(text).strip()
+        syllabic = event.get("syllabic") or "single"
+        if syllabic not in ("single", "begin", "middle", "end"):
+            warnings.append(
+                f"Event {event_index} has unknown syllabic value {syllabic!r}; treated as single."
+            )
+            syllabic = "single"
+
+        if syllabic == "single":
+            close_word(incomplete=open_word is not None)
+        elif syllabic == "begin":
+            close_word(incomplete=open_word is not None)
+            open_word = {"parts": [], "syllable_ids": []}
+        elif syllabic in ("middle", "end") and open_word is None:
+            open_word = {"parts": [], "syllable_ids": []}
+            warnings.append(
+                f"Event {event_index} begins with syllabic={syllabic!r}; "
+                "an implicit word start was created."
+            )
+
+        syllable_id = f"s{len(syllables) + 1:05d}"
+        override = overrides.get(text) or overrides.get(text.casefold())
+        syllable = {
+            "id": syllable_id,
+            "text": text,
+            "syllabic": syllabic,
+            "components": _components(text),
+            "is_elision": ELISION_MARK in text,
+            "event_index": event_index,
+            "start_beats": event.get("start_beats"),
+            "duration_beats": float(event.get("duration_beats") or 0),
+            "midi": midi,
+            "note_events": [event_index],
+            "tied_event_indices": [],
+            "continuations": [],
+            "phonemes": override.get("phonemes") if isinstance(override, dict) else None,
+            "phoneme_source": "manual_override" if isinstance(override, dict) else "pending",
+        }
+        syllables.append(syllable)
+        last_syllable = syllable
+
+        if syllabic in ("begin", "middle", "end"):
+            open_word["parts"].append(text.replace(ELISION_MARK, ""))
+            open_word["syllable_ids"].append(syllable_id)
+        else:
+            words.append({
+                "id": f"w{len(words) + 1:04d}",
+                "text": text.replace(ELISION_MARK, ""),
+                "syllable_ids": [syllable_id],
+                "complete": True,
+            })
+
+        if tie in ("start", "continue") and midi is not None:
+            pending_tie = (midi, event_index)
+        elif tie == "stop":
+            pending_tie = None
+        if syllabic == "end":
+            close_word()
+
+    close_word(incomplete=open_word is not None)
+
+    return {
+        "source": data.get("source"),
+        "part": data.get("part"),
+        "language": language,
+        "tempo": data.get("tempo"),
+        "meter": data.get("meter"),
+        "clip": data.get("clip"),
+        "duration_beats": data.get("duration_beats"),
+        "duration_seconds": data.get("duration_seconds"),
+        "words": words,
+        "syllables": syllables,
+        "phonemization": {
+            "status": "partial" if any(s["phonemes"] for s in syllables) else "pending",
+            "method": "manual pronunciation overrides; automatic G2P adapter not selected",
+            "phoneme_notation": "IPA",
+        },
+        "warnings": warnings,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="JSON produced by extract_score.py")
+    parser.add_argument("--overrides", type=Path,
+                        default=Path(__file__).with_name("pronunciation_overrides.json"))
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+
+    data = json.loads(args.input.read_text(encoding="utf-8"))
+    overrides = {}
+    if args.overrides.exists():
+        overrides = json.loads(args.overrides.read_text(encoding="utf-8"))
+    result = prepare(data, overrides)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"Prepared {len(result['words'])} words and {len(result['syllables'])} "
+        f"syllables ({result['language']}); phonemization: "
+        f"{result['phonemization']['status']}"
+    )
+    print(f"Written: {args.out}")
+
+
+if __name__ == "__main__":
+    main()
