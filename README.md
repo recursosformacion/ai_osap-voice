@@ -5,7 +5,7 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 ## Estado real
 
 - [x] Lectura de partes, notas, silencios y letra desde MusicXML.
-- [x] Selección de parte de la partitura y estrofa.
+- [x] Selección de parte de la partitura y del idioma/texto alternativo.
 - [x] Compás leído automáticamente de la partitura.
 - [x] Tempo extraído cuando existe; posibilidad de fijar un tempo de ensayo.
 - [x] Línea temporal en pulsos y segundos.
@@ -25,7 +25,7 @@ Además, cuando una partitura tenga varias líneas vocales, la aplicación permi
 
 El usuario **no selecciona el compás**. Se lee de MusicXML y se conserva automáticamente. Así evitamos que un dato musical de la propia partitura pueda introducirse mal o desincronizar el resultado.
 
-La partitura puede contener más de una estrofa. La selección de estrofa es un dato de letra, no un ajuste de compás.
+La partitura puede contener textos alternativos en varios idiomas. En esta canción el usuario elige **catalán o inglés**; cada idioma se asocia al número de letra correspondiente en `score_profiles.json`. La aplicación no debe pedir al usuario que conozca los números internos de letra de MusicXML. Si otro archivo no tiene un perfil lingüístico, se configurará su correspondencia una sola vez o se indicará el número de letra explícitamente.
 
 ## Requisitos
 
@@ -48,26 +48,26 @@ python extract_score.py "12 canço de la verge.musicxml" --list-parts
 Extraer la primera voz, primera estrofa, a 90 BPM:
 
 ```powershell
-python extract_score.py "12 canço de la verge.musicxml" --part 1 --verse 1 --bpm 90 --out build/voz1.json
+python extract_score.py "12 canço de la verge.musicxml" --part 1 --language ca --bpm 90 --out build/voz1-ca.json
 ```
 
 Extraer la segunda voz y solo ocho compases desde el primero:
 
 ```powershell
-python extract_score.py "12 canço de la verge.musicxml" --part 2 --verse 1 --bpm 90 --from-measure 1 --measures 8 --out build/voz2.json
+python extract_score.py "12 canço de la verge.musicxml" --part 2 --language en --bpm 90 --from-measure 1 --measures 8 --out build/voz2-en.json
 ```
 
-También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad para seleccionar una parte de la partitura.
+También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`, pero la interfaz debe presentar idiomas (Català / English), no números.
 
 Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, esta primera versión exige un BPM constante de ensayo. El compás se obtiene de la partitura en ambos casos.
 
 ## Partitura de prueba incluida
 
-`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Las voces contienen dos números de letra (dos estrofas/textos). El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
+`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Las voces contienen dos variantes de texto: catalán (número de letra 1) e inglés (número de letra 2). El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
 
 ## Arquitectura prevista
 
-1. **MusicXML/MXL → eventos musicales**: voz, altura MIDI, pulsos, duración, silencios, ligaduras, compás, estrofa.
+1. **MusicXML/MXL → eventos musicales**: parte vocal, altura MIDI, pulsos, duración, silencios, ligaduras y compás; seleccionar el texto/idioma sin alterar la música.
 2. **Texto → fonemas**: catalán, español y latín; respetar guiones silábicos y la sinalefa marcada con `‿`. La conversión debe poder revisarse antes de cantar.
 3. **Motor SVS neuronal**: modelo acústico de canto compatible con ONNX Runtime CPU.
 4. **Vocoder**: convertir la representación acústica en audio.
