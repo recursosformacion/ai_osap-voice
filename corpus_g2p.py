@@ -1,0 +1,72 @@
+"""Build a reviewable, score-grounded corpus for comparing G2P candidates.
+
+No pronunciation is inferred here. Candidate IPA and human review fields start
+empty/pending; the MusicXML syllabification and score locations are preserved.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+def build_corpus(documents: list[dict[str, Any]]) -> dict[str, Any]:
+    records: list[dict[str, Any]] = []
+    for document in documents:
+        language = document.get("language")
+        syllables_by_id = {item["id"]: item for item in document.get("syllables", [])}
+        part = document.get("part") or {}
+        for word in document.get("words", []):
+            syllables = [syllables_by_id[sid] for sid in word.get("syllable_ids", [])
+                         if sid in syllables_by_id]
+            records.append({
+                "id": f"g2p-{len(records) + 1:05d}",
+                "language": language,
+                "text": word.get("text", ""),
+                "source": document.get("source"),
+                "part": part.get("name"),
+                "part_number": part.get("number"),
+                "measure_numbers": list(word.get("measure_numbers", [])),
+                "event_indices": list(word.get("event_indices", [])),
+                "syllables": [{
+                    "text": syllable.get("text"),
+                    "components": list(syllable.get("components", [])),
+                    "is_elision": bool(syllable.get("is_elision")),
+                    "measure": syllable.get("measure"),
+                    "event_index": syllable.get("event_index"),
+                    "manual_ipa": syllable.get("phonemes"),
+                } for syllable in syllables],
+                "candidate_ipa": None,
+                "candidate_provider": None,
+                "review_status": "pending",
+                "alignment_status": "pending",
+                "review_notes": "",
+            })
+    return {
+        "schema_version": 1,
+        "purpose": "Human-reviewed evaluation corpus for grapheme-to-phoneme candidates.",
+        "pronunciation_policy": (
+            "Do not infer or auto-fill IPA in this file. Record candidate output, "
+            "provider/version and human review separately."
+        ),
+        "records": records,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inputs", nargs="+", type=Path,
+                        help="Prepared lyric JSON files from prepare_lyrics.py")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    documents = [json.loads(path.read_text(encoding="utf-8")) for path in args.inputs]
+    corpus = build_corpus(documents)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(corpus, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Created {len(corpus['records'])} word records from {len(documents)} score extracts.")
+    print(f"Written: {args.out}")
+
+
+if __name__ == "__main__":
+    main()
