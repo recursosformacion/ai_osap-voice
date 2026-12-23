@@ -18,8 +18,10 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 ## Decisiones de producto
 
 El usuario podrá elegir:
-1. **Voz** (por ejemplo, soprano/voz femenina, tenor, bajo, o una voz concreta instalada).
+1. **Banco de voz / timbre de cantante** (por ejemplo, soprano, tenor, bajo o una voz instalada). Esta elección pertenece al sintetizador y aún no está conectada.
 2. **Tempo de ensayo (BPM)**, si quiere modificar el tempo indicado por la partitura.
+
+Además, cuando una partitura tenga varias líneas vocales, la aplicación permitirá elegir qué **parte de la partitura** se procesa (por ejemplo, Voz 1 o Voz 2). Esto no es lo mismo que elegir el banco de voz que cantará esa parte.
 
 El usuario **no selecciona el compás**. Se lee de MusicXML y se conserva automáticamente. Así evitamos que un dato musical de la propia partitura pueda introducirse mal o desincronizar el resultado.
 
@@ -40,22 +42,22 @@ python -m pip install -r requirements.txt
 Listar las partes:
 
 ```powershell
-python extract_score.py "12 canço de la verge.musicxml" --list-voices
+python extract_score.py "12 canço de la verge.musicxml" --list-parts
 ```
 
 Extraer la primera voz, primera estrofa, a 90 BPM:
 
 ```powershell
-python extract_score.py "12 canço de la verge.musicxml" --voice 1 --verse 1 --bpm 90 --out build/voz1.json
+python extract_score.py "12 canço de la verge.musicxml" --part 1 --verse 1 --bpm 90 --out build/voz1.json
 ```
 
 Extraer la segunda voz y solo ocho compases desde el primero:
 
 ```powershell
-python extract_score.py "12 canço de la verge.musicxml" --voice 2 --verse 1 --bpm 90 --from-measure 1 --measures 8 --out build/voz2.json
+python extract_score.py "12 canço de la verge.musicxml" --part 2 --verse 1 --bpm 90 --from-measure 1 --measures 8 --out build/voz2.json
 ```
 
-También acepta un nombre exacto de parte con `--voice "Voz 1"`. El parámetro antiguo `--part` sigue admitido como alias numérico.
+También acepta un nombre exacto de parte con `--part "Voz 1"`. El parámetro antiguo `--part` sigue admitido como alias numérico.
 
 Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, esta primera versión exige un BPM constante de ensayo. El compás se obtiene de la partitura en ambos casos.
 
