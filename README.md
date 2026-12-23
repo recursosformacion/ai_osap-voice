@@ -139,3 +139,15 @@ No se ha fijado todavía una dependencia de producción. La primera revisión en
 - **catalan2ipa**: contempla catalán central, valenciano y balear, pero es una biblioteca JavaScript de palabra aislada, con licencia LGPL y procedencia Wiktionary CC BY-SA. No se incorporará sin revisar su encaje y atribuciones.
 
 Por tanto, el criterio no será elegir el paquete con más idiomas. Hay que medir la pronunciación de las palabras reales de la partitura, fijar la variedad dialectal del catalán y el acento del inglés, comprobar la asignación de fonemas a las sílabas musicales y revisar cada licencia de código y datos. Un G2P que transcriba bien prosa puede seguir siendo inadecuado para canto.
+
+## Corpus de evaluación G2P
+
+El paso siguiente es preparar ejemplos reales para comparar motores G2P sin aceptar pronunciaciones automáticamente. Primero se generan los JSON de letra para cada combinación de parte/idioma y después se reúnen en un corpus revisable:
+
+```powershell
+python extract_score.py "12 canço de la verge.musicxml" --part 1 --language ca --bpm 90 --from-measure 1 --measures 8 --out build/voz1-ca.json
+python prepare_lyrics.py build/voz1-ca.json --out build/voz1-ca-lyrics.json
+python corpus_g2p.py build/voz1-ca-lyrics.json --out build/g2p-review.json
+```
+
+Se repite la extracción para Voz 1/Voz 2 y catalán/inglés (Voz 2 empieza en el compás 11). El corpus conserva cada aparición de una palabra, su parte, compás, eventos y división silábica, incluida la sinalefa. No deduplica contextos musicales: una misma palabra puede requerir una decisión distinta según el texto, el acento o la frase. Los campos IPA del candidato, proveedor, revisión humana y alineación fonema-sílaba empiezan vacíos o pendientes. No se inventan transcripciones ni se presupone que una salida de palabra completa pueda repartirse automáticamente entre las sílabas musicales.
