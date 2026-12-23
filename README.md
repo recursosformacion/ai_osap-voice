@@ -71,7 +71,7 @@ Con las dependencias instaladas, ejecutar:
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren el origen temporal de un fragmento, la duración del último compás, los rangos de compases inexistentes y el rechazo de tempos no válidos. Son pruebas sintéticas del extractor; todavía falta ejecutar una validación de extremo a extremo con la partitura real en el equipo de desarrollo.
+Las pruebas cubren el origen temporal de un fragmento, la duración del último compás, los rangos de compases inexistentes, el rechazo de tempos no válidos y la ausencia del texto solicitado. También incluyen una prueba de integración con la partitura real: comprueba las cuatro partes, las dos voces, ambos idiomas y los ocho primeros compases. La ejecución efectiva de estas pruebas aún debe confirmarse en un entorno con las dependencias instaladas.
 
 ## Partitura de prueba incluida
 
