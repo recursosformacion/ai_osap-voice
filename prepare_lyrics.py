@@ -59,8 +59,19 @@ def prepare(data: dict[str, Any],
         tie = event.get("tie")
 
         if text is None or not str(text).strip():
-            if midi is not None and last_syllable is not None:
+            if midi is None:
+                last_syllable = None
+                pending_tie = None
+                continue
+            if last_syllable is not None:
                 continuation_kind = "tie" if pending_tie and pending_tie[0] == midi else "melisma"
+                last_syllable["note_events"].append(event_index)
+                last_syllable["pitch_events"].append({
+                    "event_index": event_index,
+                    "midi": midi,
+                    "start_beats": event.get("start_beats"),
+                    "duration_beats": event.get("duration_beats"),
+                })
                 last_syllable["continuations"].append({
                     "event_index": event_index,
                     "kind": continuation_kind,
@@ -112,6 +123,12 @@ def prepare(data: dict[str, Any],
             "duration_beats": float(event.get("duration_beats") or 0),
             "midi": midi,
             "note_events": [event_index],
+            "pitch_events": [{
+                "event_index": event_index,
+                "midi": midi,
+                "start_beats": event.get("start_beats"),
+                "duration_beats": event.get("duration_beats"),
+            }],
             "tied_event_indices": [],
             "continuations": [],
             "phonemes": override.get("phonemes") if isinstance(override, dict) else None,
@@ -121,12 +138,12 @@ def prepare(data: dict[str, Any],
         last_syllable = syllable
 
         if syllabic in ("begin", "middle", "end"):
-            open_word["parts"].append(text.replace(ELISION_MARK, ""))
+            open_word["parts"].append(text)
             open_word["syllable_ids"].append(syllable_id)
         else:
             words.append({
                 "id": f"w{len(words) + 1:04d}",
-                "text": text.replace(ELISION_MARK, ""),
+                "text": text,
                 "syllable_ids": [syllable_id],
                 "complete": True,
             })
