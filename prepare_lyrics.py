@@ -169,7 +169,11 @@ def prepare(data: dict[str, Any],
         "words": words,
         "syllables": syllables,
         "phonemization": {
-            "status": "partial" if any(s["phonemes"] for s in syllables) else "pending",
+            "status": (
+                "complete" if syllables and all(s["phonemes"] for s in syllables)
+                else "partial" if any(s["phonemes"] for s in syllables)
+                else "pending"
+            ),
             "method": "manual pronunciation overrides; automatic G2P adapter not selected",
             "phoneme_notation": "IPA",
         },
