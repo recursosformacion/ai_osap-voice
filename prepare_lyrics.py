@@ -1,8 +1,7 @@
 """Prepare MusicXML lyric events as syllables, words and sustained-vowel spans.
 
 This module deliberately does not synthesize audio or guess phonemes. It preserves
-the score's syllabification and exposes a stable input contract for a future G2P
-( grapheme-to-phoneme ) adapter and singing-synthesis engine.
+score syllabification and exposes a stable input contract for G2P evaluation.
 """
 from __future__ import annotations
 
@@ -10,7 +9,6 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
-
 
 ELISION_MARK = "‿"
 
@@ -40,10 +38,13 @@ def prepare(data: dict[str, Any],
         nonlocal open_word
         if open_word is None:
             return
+        measures = sorted(set(open_word["measure_numbers"]))
         word = {
             "id": f"w{len(words) + 1:04d}",
             "text": "".join(open_word["parts"]),
             "syllable_ids": list(open_word["syllable_ids"]),
+            "event_indices": list(open_word["event_indices"]),
+            "measure_numbers": measures,
             "complete": not incomplete,
         }
         words.append(word)
@@ -102,9 +103,9 @@ def prepare(data: dict[str, Any],
             close_word(incomplete=open_word is not None)
         elif syllabic == "begin":
             close_word(incomplete=open_word is not None)
-            open_word = {"parts": [], "syllable_ids": []}
+            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
         elif syllabic in ("middle", "end") and open_word is None:
-            open_word = {"parts": [], "syllable_ids": []}
+            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
             warnings.append(
                 f"Event {event_index} begins with syllabic={syllabic!r}; "
                 "an implicit word start was created."
@@ -119,6 +120,7 @@ def prepare(data: dict[str, Any],
             "components": _components(text),
             "is_elision": ELISION_MARK in text,
             "event_index": event_index,
+            "measure": event.get("measure"),
             "start_beats": event.get("start_beats"),
             "duration_beats": float(event.get("duration_beats") or 0),
             "midi": midi,
@@ -140,11 +142,16 @@ def prepare(data: dict[str, Any],
         if syllabic in ("begin", "middle", "end"):
             open_word["parts"].append(text)
             open_word["syllable_ids"].append(syllable_id)
+            open_word["event_indices"].append(event_index)
+            if event.get("measure") is not None:
+                open_word["measure_numbers"].append(event["measure"])
         else:
             words.append({
                 "id": f"w{len(words) + 1:04d}",
                 "text": text,
                 "syllable_ids": [syllable_id],
+                "event_indices": [event_index],
+                "measure_numbers": [event["measure"]] if event.get("measure") is not None else [],
                 "complete": True,
             })
 
