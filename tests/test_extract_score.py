@@ -68,6 +68,18 @@ class ExtractScoreTests(unittest.TestCase):
                     measure_count=2,
                 )
 
+    def test_rejects_language_without_matching_lyrics(self):
+        score = self.make_score()
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            with self.assertRaisesRegex(ValueError, "No lyrics were found for language"):
+                extract_score.extract(
+                    Path("synthetic.musicxml"),
+                    part_choice="1",
+                    bpm=90,
+                    language="en",
+                    lyric_number=2,
+                )
+
     def test_rejects_non_positive_tempo(self):
         score = self.make_score()
         with patch.object(extract_score.converter, "parse", return_value=score):
