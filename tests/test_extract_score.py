@@ -53,7 +53,8 @@ class ExtractScoreTests(unittest.TestCase):
             )
 
         self.assertEqual(result["duration_beats"], 4.0)
-        self.assertEqual(result["events"][1]["start_beats"], 2.0)
+        second_note = next(event for event in result["events"] if event["midi"] == 62)
+        self.assertEqual(second_note["start_beats"], 2.0)
 
     def test_rejects_measure_range_beyond_score(self):
         score = self.make_score()
