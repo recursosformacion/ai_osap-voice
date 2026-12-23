@@ -8,7 +8,7 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 - [x] Selección de parte de la partitura y del idioma/texto alternativo.
 - [x] Compás leído automáticamente de la partitura.
 - [x] Tempo extraído cuando existe; posibilidad de fijar un tempo de ensayo.
-- [x] Línea temporal en pulsos y segundos.
+- [x] Línea temporal en pulsos y segundos, con tiempos relativos al fragmento y posición original.
 - [ ] Fonemización fiable de catalán, español y latín.
 - [ ] Motor neuronal de canto y vocoder con licencia apta para redistribución/uso web.
 - [ ] Render WAV, mezcla con acompañamiento y prueba de rendimiento CPU.
@@ -59,7 +59,19 @@ python extract_score.py "12 canço de la verge.musicxml" --part 2 --language en 
 
 También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`, pero la interfaz debe presentar idiomas (Català / English), no números.
 
-Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, esta primera versión exige un BPM constante de ensayo. El compás se obtiene de la partitura en ambos casos.
+Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, se puede indicar `--bpm` para fijar un tempo constante de ensayo. Sin esa sustitución, el extractor avisa y no simplifica silenciosamente los cambios. Por ahora también rechaza cambios de compás, porque el motor debe recibir una métrica inequívoca.
+
+Cuando se extrae un fragmento, sus eventos empiezan en el pulso cero del fragmento (`start_beats` / `start_seconds`) y conservan además su posición original en la obra (`score_start_beats` / `score_start_seconds`). El bloque `clip` identifica los compases y el desplazamiento de origen. Así podremos renderizar el fragmento desde cero y, a la vez, colocarlo en su posición correcta al mezclarlo con el acompañamiento. Las peticiones que excedan el último compás o atraviesen numeraciones ausentes se rechazan en vez de devolver un fragmento incompleto.
+
+## Pruebas de regresión
+
+Con las dependencias instaladas, ejecutar:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Las pruebas cubren el origen temporal de un fragmento, la duración del último compás, los rangos de compases inexistentes y el rechazo de tempos no válidos. Son pruebas sintéticas del extractor; todavía falta ejecutar una validación de extremo a extremo con la partitura real en el equipo de desarrollo.
 
 ## Partitura de prueba incluida
 
