@@ -9,7 +9,8 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 - [x] Compás leído automáticamente de la partitura.
 - [x] Tempo extraído cuando existe; posibilidad de fijar un tempo de ensayo.
 - [x] Línea temporal en pulsos y segundos, con tiempos relativos al fragmento y posición original.
-- [ ] Fonemización fiable de catalán, español y latín.
+- [x] Preparación de sílabas, palabras, sinalefas/elisiones y prolongaciones melismáticas desde los eventos de la partitura.
+- [ ] Conversión automática fiable a fonemas IPA para catalán, español y latín.
 - [ ] Motor neuronal de canto y vocoder con licencia apta para redistribución/uso web.
 - [ ] Render WAV, mezcla con acompañamiento y prueba de rendimiento CPU.
 
@@ -71,16 +72,39 @@ Con las dependencias instaladas, ejecutar:
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren el origen temporal de un fragmento, la duración del último compás, los rangos de compases inexistentes, el rechazo de tempos no válidos y la ausencia del texto solicitado. También incluyen una prueba de integración con la partitura real: comprueba las cuatro partes, las dos voces, ambos idiomas y los ocho primeros compases. La ejecución efectiva de estas pruebas aún debe confirmarse en un entorno con las dependencias instaladas.
+Las pruebas cubren el extractor, la integración con la partitura real y el nuevo módulo de letra: agrupación de sílabas, sinalefa, ligaduras, melismas, excepciones IPA y validación de idioma. La ejecución efectiva de estas pruebas aún debe confirmarse en un entorno con las dependencias instaladas.
 
 ## Partitura de prueba incluida
 
 `12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Las voces contienen dos variantes de texto: catalán (número de letra 1) e inglés (número de letra 2). El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
 
+## Preparación de letra y sílabas
+
+El módulo `prepare_lyrics.py` transforma el JSON del extractor en palabras y sílabas asociadas a sus eventos musicales:
+
+```powershell
+python prepare_lyrics.py build/voz1-ca.json --out build/voz1-ca-lyrics.json
+```
+
+Respeta los marcadores MusicXML `begin`, `middle`, `end` y `single`; conserva la sinalefa `‿` como componentes separados sin decidir por su cuenta cómo debe pronunciarse; y agrupa las notas sin texto como prolongaciones de la sílaba anterior. Distingue las continuaciones por ligadura de las prolongaciones melismáticas y conserva todos los segmentos de altura y duración para el futuro motor.
+
+Las pronunciaciones manuales excepcionales se pueden registrar en `pronunciation_overrides.json`, por idioma y texto, en IPA:
+
+```json
+{
+  "ca": {
+    "llum": {"phonemes": "ʎum"}
+  },
+  "en": {}
+}
+```
+
+La ausencia de una entrada no genera una transcripción fonética inventada: queda marcada como pendiente. **Este módulo todavía no hace G2P automático ni genera audio.** La selección del conversor grafema-fonema se hará por separado, evaluando calidad lingüística y licencia. No se utilizará eSpeak como sintetizador de voz; cualquier herramienta fonética se valorará exclusivamente como componente de transcripción, no como motor de canto.
+
 ## Arquitectura prevista
 
 1. **MusicXML/MXL → eventos musicales**: parte vocal, altura MIDI, pulsos, duración, silencios, ligaduras y compás; seleccionar el texto/idioma sin alterar la música.
-2. **Texto → fonemas**: catalán, español y latín; respetar guiones silábicos y la sinalefa marcada con `‿`. La conversión debe poder revisarse antes de cantar.
+2. **Texto → sílabas y fonemas**: sílabas y melismas preparados desde MusicXML; G2P por idioma pendiente, con IPA revisable y excepciones manuales.
 3. **Motor SVS neuronal**: modelo acústico de canto compatible con ONNX Runtime CPU.
 4. **Vocoder**: convertir la representación acústica en audio.
 5. **Postproceso**: alinear silencios, normalizar y exportar WAV; mezclar cada voz con el acompañamiento sin alterar la posición temporal.
@@ -103,4 +127,4 @@ No se afirmará que un modelo es libre para uso web por el mero hecho de que su 
 
 ## Próximo hito
 
-Antes de conectar un modelo, cerrar una combinación **modelo acústico + vocoder + voz** cuya licencia permita el uso previsto. En paralelo, validar la extracción de las ocho primeras medidas y el texto de cada estrofa. No se inventarán tiempos de CPU ni se dará por generado un WAV hasta ejecutar una síntesis real.
+Seleccionar y probar un conversor grafema-fonema (G2P) que cubra catalán e inglés con salidas IPA y límites silábicos útiles para canto. Debe ser solo un componente lingüístico, nunca un sintetizador. Después se evaluará su ampliación a español, latín, francés, italiano y alemán. En paralelo, ejecutar las pruebas automáticas y validar los resultados con las ocho primeras medidas de la partitura real.
