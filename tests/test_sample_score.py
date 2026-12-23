@@ -4,6 +4,7 @@ import unittest
 
 import extract_score
 from prepare_lyrics import prepare
+from corpus_g2p import build_corpus
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "12 canço de la verge.musicxml"
@@ -60,6 +61,28 @@ class SampleScoreTests(unittest.TestCase):
                         all(first_measure <= event["measure"] <= first_measure + 7
                             for event in result["events"])
                     )
+
+    def test_real_score_builds_review_records_for_all_vocal_texts(self):
+        prepared_documents = []
+        for part_number, first_measure in (("1", 1), ("2", 11)):
+            for language, lyric_number in (("ca", 1), ("en", 2)):
+                extracted = extract_score.extract(
+                    SAMPLE, part_choice=part_number, lyric_number=lyric_number,
+                    bpm=90, first_measure=first_measure, measure_count=8,
+                    language=language,
+                )
+                prepared_documents.append(prepare(extracted))
+        corpus = build_corpus(prepared_documents)
+        self.assertEqual(len(corpus["records"]), sum(
+            len(document["words"]) for document in prepared_documents
+        ))
+        self.assertEqual(
+            {(record["part"], record["language"]) for record in corpus["records"]},
+            {("Voz 1", "ca"), ("Voz 1", "en"), ("Voz 2", "ca"), ("Voz 2", "en")},
+        )
+        self.assertTrue(all(record["review_status"] == "pending"
+                            for record in corpus["records"]))
+        self.assertTrue(all(record["measure_numbers"] for record in corpus["records"]))
 
 
 if __name__ == "__main__":
