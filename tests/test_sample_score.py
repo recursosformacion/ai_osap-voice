@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 import extract_score
+from prepare_lyrics import prepare
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "12 canço de la verge.musicxml"
@@ -16,6 +17,18 @@ class SampleScoreTests(unittest.TestCase):
             [part["name"] for part in parts],
             ["Voz 1", "Voz 2", "Teclado (MD)", "Teclado (MI)"],
         )
+
+    def test_catalan_elision_is_preserved_in_lyric_preparation(self):
+        extracted = extract_score.extract(
+            SAMPLE, part_choice="1", lyric_number=1, bpm=90,
+            first_measure=1, measure_count=8, language="ca",
+        )
+        prepared = prepare(extracted)
+        elisions = [syllable for syllable in prepared["syllables"]
+                    if syllable["is_elision"]]
+        self.assertTrue(elisions)
+        self.assertTrue(any("tre" in item["components"] for item in elisions))
+        self.assertEqual(prepared["phonemization"]["status"], "pending")
 
     def test_both_languages_extract_for_both_vocal_parts(self):
         for part_number in ("1", "2"):
