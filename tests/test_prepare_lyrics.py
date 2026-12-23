@@ -65,6 +65,16 @@ class PrepareLyricsTests(unittest.TestCase):
         )
         self.assertEqual(result["syllables"][0]["phonemes"], "ʎum")
         self.assertEqual(result["syllables"][0]["phoneme_source"], "manual_override")
+        self.assertEqual(result["phonemization"]["status"], "complete")
+
+    def test_some_but_not_all_manual_overrides_are_partial(self):
+        result = prepare(
+            self.source([
+                event("llum", "single", start=0),
+                event("cel", "single", start=1),
+            ]),
+            {"ca": {"llum": {"phonemes": "ʎum"}}},
+        )
         self.assertEqual(result["phonemization"]["status"], "partial")
 
     def test_missing_language_is_rejected(self):
