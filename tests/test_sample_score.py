@@ -57,7 +57,8 @@ class SampleScoreTests(unittest.TestCase):
                             for event in result["events"])
                     )
                     self.assertTrue(
-                        all(1 <= event["measure"] <= 8 for event in result["events"])
+                        all(first_measure <= event["measure"] <= first_measure + 7
+                            for event in result["events"])
                     )
 
 
