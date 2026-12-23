@@ -31,7 +31,7 @@ class SampleScoreTests(unittest.TestCase):
         self.assertEqual(prepared["phonemization"]["status"], "pending")
 
     def test_both_languages_extract_for_both_vocal_parts(self):
-        for part_number in ("1", "2"):
+        for part_number, first_measure in (("1", 1), ("2", 11)):
             for language, lyric_number in (("ca", 1), ("en", 2)):
                 with self.subTest(part=part_number, language=language):
                     result = extract_score.extract(
@@ -39,14 +39,17 @@ class SampleScoreTests(unittest.TestCase):
                         part_choice=part_number,
                         lyric_number=lyric_number,
                         bpm=90,
-                        first_measure=1,
+                        first_measure=first_measure,
                         measure_count=8,
                         language=language,
                     )
                     self.assertEqual(result["meter"]["display"], "2/4")
-                    self.assertEqual(result["clip"]["first_measure"], 1)
-                    self.assertEqual(result["clip"]["last_measure"], 8)
-                    self.assertEqual(result["clip"]["score_start_beats"], 0.0)
+                    self.assertEqual(result["clip"]["first_measure"], first_measure)
+                    self.assertEqual(result["clip"]["last_measure"], first_measure + 7)
+                    self.assertEqual(
+                        result["clip"]["score_start_beats"],
+                        (first_measure - 1) * 2.0,
+                    )
                     self.assertAlmostEqual(result["duration_beats"], 16.0)
                     self.assertTrue(any(event["text"] for event in result["events"]))
                     self.assertTrue(
