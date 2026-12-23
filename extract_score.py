@@ -134,12 +134,10 @@ def extract(path: Path, voice: str = "1", verse: int = 1,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="MusicXML or compressed MXL file")
-    parser.add_argument("--list-voices", action="store_true",
-                        help="list parts and exit; does not synthesize audio")
-    parser.add_argument("--voice", default="1",
-                        help="part number or exact part name (default: 1)")
-    parser.add_argument("--part", dest="legacy_part", type=int,
-                        help="compatibility alias for --voice")
+    parser.add_argument("--list-parts", "--list-voices", dest="list_parts", action="store_true",
+                        help="list score parts and exit; does not synthesize audio")
+    parser.add_argument("--part", "--voice", dest="part", default="1",
+                        help="score part number or exact part name (default: 1)")
     parser.add_argument("--verse", type=int, default=1)
     parser.add_argument("--bpm", type=float,
                         help="rehearsal tempo override; meter remains from the score")
@@ -148,13 +146,12 @@ def main() -> None:
                         help="number of measures to extract from --from-measure")
     parser.add_argument("--out", type=Path, help="output JSON path")
     args = parser.parse_args()
-    if args.list_voices:
+    if args.list_parts:
         print(json.dumps(list_voices(args.input), ensure_ascii=False, indent=2))
         return
     if args.out is None:
         parser.error("--out is required unless --list-voices is used")
-    voice = str(args.legacy_part) if args.legacy_part is not None else args.voice
-    result = extract(args.input, voice, args.verse, args.bpm,
+    result = extract(args.input, args.part, args.verse, args.bpm,
                      args.from_measure, args.measures)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
