@@ -77,7 +77,7 @@ La interfaz del motor debe desacoplarse del lector MusicXML. Así podremos cambi
 
 No se incluirá ni descargará automáticamente ningún modelo si no están verificadas las licencias del código, los pesos del modelo acústico, el vocoder y el banco de voz por separado.
 
-**Bloqueo detectado:** los modelos preentrenados publicados por el proyecto OpenVPI Vocoders (incluido NSF-HiFiGAN/PC-NSF-HiFiGAN) indican CC BY-NC-SA 4.0. La cláusula *NC* no sirve como base segura para redistribuirlos o utilizarlos en un servicio web comercial. Por eso no se seleccionan como banco/vocoder final aunque OpenUtau confirme que DiffSinger puede renderizar en CPU.
+**Restricción detectada:** los pesos preentrenados publicados por OpenVPI Vocoders (NSF-HiFiGAN y PC-NSF-HiFiGAN) llevan CC BY-NC-SA 4.0. La propia página de licencia permite integrarlos en aplicaciones si se informa al usuario antes de la compra/suscripción, se enlaza la descarga y se atribuye el modelo; también indica que producir obras comerciales con el vocoder no queda restringido. Aun así, los pesos siguen siendo un componente NC y no cumplen el criterio inicial de usar únicamente activos permisivos MIT/Apache/BSD/CC-BY. Por prudencia no los fijamos como dependencia definitiva. Hay que verificar también por separado la licencia de cada modelo acústico y banco de voz.
 
 No se afirmará que un modelo es libre para uso web por el mero hecho de que su código sea open source. La licencia de los pesos y la autorización del banco de voz deben constar expresamente.
 
