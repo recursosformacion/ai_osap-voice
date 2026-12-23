@@ -128,3 +128,14 @@ No se afirmará que un modelo es libre para uso web por el mero hecho de que su 
 ## Próximo hito
 
 Seleccionar y probar un conversor grafema-fonema (G2P) que cubra catalán e inglés con salidas IPA y límites silábicos útiles para canto. Debe ser solo un componente lingüístico, nunca un sintetizador. Después se evaluará su ampliación a español, latín, francés, italiano y alemán. En paralelo, ejecutar las pruebas automáticas y validar los resultados con las ocho primeras medidas de la partitura real.
+
+### Evaluación inicial de G2P
+
+No se ha fijado todavía una dependencia de producción. La primera revisión encuentra estas opciones:
+
+- **Epitran**: biblioteca MIT que incluye `cat-Latn`, pero sus propios mantenedores clasifican el catalán entre las ortografías ambiguas con soporte limitado. Es candidato para pruebas y correcciones mediante diccionario, no una solución aceptada sin validación.
+- **piper-plus-g2p**: biblioteca MIT, con inglés mediante diccionario CMU y conversión a IPA. No incluye catalán y el paquete Python se encuentra en fase alpha; se debe comprobar su comportamiento con el texto cantado y las palabras fuera de diccionario.
+- **ipa-dict**: diccionarios IPA útiles para inglés británico y estadounidense, con licencia principal MIT, pero no incluye catalán y algunos conjuntos de datos conservan licencias de terceros distintas.
+- **catalan2ipa**: contempla catalán central, valenciano y balear, pero es una biblioteca JavaScript de palabra aislada, con licencia LGPL y procedencia Wiktionary CC BY-SA. No se incorporará sin revisar su encaje y atribuciones.
+
+Por tanto, el criterio no será elegir el paquete con más idiomas. Hay que medir la pronunciación de las palabras reales de la partitura, fijar la variedad dialectal del catalán y el acento del inglés, comprobar la asignación de fonemas a las sílabas musicales y revisar cada licencia de código y datos. Un G2P que transcriba bien prosa puede seguir siendo inadecuado para canto.
