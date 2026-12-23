@@ -99,7 +99,15 @@ def _measure_selection(part: Any, first_measure: int | None,
         raise ValueError(f"Measure {start} was not found. Available numbered measures: {available}")
 
     end = start + measure_count - 1 if measure_count is not None else max(numbered)
+    if end > max(numbered):
+        raise ValueError(
+            f"Requested range ends at measure {end}, but the part ends at measure {max(numbered)}."
+        )
     selected_numbers = {n for n in numbered if start <= n <= end}
+    if selected_numbers != set(range(start, end + 1)):
+        missing = sorted(set(range(start, end + 1)) - selected_numbers)
+        raise ValueError("Missing measure numbers in the requested range: "
+                         + ", ".join(str(n) for n in missing))
     if not selected_numbers:
         raise ValueError(f"No measures found in the requested range {start}..{end}.")
 
@@ -170,7 +178,15 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
 
     if clip_end is None:
         clip_start = 0.0
-        clip_end = max(start + duration for _, start, duration, _ in candidates)
+        measure_objects = list(part.getElementsByClass(stream.Measure))
+        if measure_objects:
+            last_measure = measure_objects[-1]
+            clip_end = float(last_measure.getOffsetBySite(part)) + float(
+                max(last_measure.duration.quarterLength,
+                    last_measure.barDuration.quarterLength)
+            )
+        else:
+            clip_end = max(start + duration for _, start, duration, _ in candidates)
 
     events = []
     for element, absolute_start, duration_beats, lyric in candidates:
