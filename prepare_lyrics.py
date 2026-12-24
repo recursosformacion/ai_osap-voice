@@ -164,18 +164,6 @@ def prepare(data: dict[str, Any],
             )
             syllabic = "single"
 
-        if syllabic == "single":
-            close_word(incomplete=open_word is not None)
-        elif syllabic == "begin":
-            close_word(incomplete=open_word is not None)
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
-        elif syllabic in ("middle", "end") and open_word is None:
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
-            warnings.append(
-                f"Event {event_index} begins with syllabic={syllabic!r}; "
-                "an implicit word start was created."
-            )
-
         syllable_id = f"s{len(syllables) + 1:05d}"
         override = overrides.get(text) or overrides.get(text.casefold())
         lyric_fragments = event.get("lyric_fragments") or []
