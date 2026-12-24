@@ -188,7 +188,7 @@ def prepare(data: dict[str, Any],
             "lyric_markup": event.get("lyric_markup"),
             "lyric_attributes": event.get("lyric_attributes"),
             "component_syllabic": [fragment.get("syllabic") for fragment in lyric_fragments],
-            "is_elision": bool(event.get("is_elision", ELISION_MARK in text)),
+            "is_elision": bool(event.get("is_elision") or ELISION_MARK in text),
             "has_extend": bool(event.get("has_extend", False)),
             "recognition": {
                 "status": audit_status,
