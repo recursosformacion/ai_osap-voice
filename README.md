@@ -101,6 +101,43 @@ Las pronunciaciones manuales excepcionales se pueden registrar en `pronunciation
 
 La ausencia de una entrada no genera una transcripción fonética inventada: queda marcada como pendiente. **Este módulo todavía no hace G2P automático ni genera audio.** La selección del conversor grafema-fonema se hará por separado, evaluando calidad lingüística y licencia. No se utilizará eSpeak como sintetizador de voz; cualquier herramienta fonética se valorará exclusivamente como componente de transcripción, no como motor de canto.
 
+### Integración de elisiones y auditoría OMR
+
+El extractor conserva ahora los hijos originales de cada `<lyric>` del MusicXML, en su orden:
+`<syllabic>`, `<text>`, `<elision>` y `<extend>`. Los fragmentos se exponen en
+`events[].lyric_fragments`, con su propio valor `syllabic` y el separador anterior.
+La forma legible `events[].text` utiliza `‿` exclusivamente cuando el XML contiene
+`<elision>`; un espacio normal dentro de un texto no se convierte en sinalefa.
+
+La lectura complementaria del XML original también funciona con MXL: se localiza el
+documento indicado por `META-INF/container.xml`, sin asumir que el primer XML del ZIP
+sea la partitura. Los fragmentos se asocian a los eventos musicales por parte, compás,
+posición, duración y altura. La estructura musical y los tiempos siguen procediendo de
+music21. Una elisión se conserva como varios componentes de una única nota/evento, no
+como ataques musicales nuevos.
+
+El informe de confianza del OMR es externo al MusicXML. Se puede entregar al extractor
+con `--lyrics-audit`, usando el JSON descargado de `audit_report.json` o el objeto de
+respuesta que contiene `summary.lyrics_audit`:
+
+```powershell
+python extract_score.py "partitura.musicxml" --part 1 --language ca --bpm 90 --lyrics-audit build/audit_report.json --out build/voz1-ca.json
+python prepare_lyrics.py build/voz1-ca.json --out build/voz1-ca-lyrics.json
+```
+
+La auditoría se conserva en el resultado y se asocia a los eventos de la parte, compás y
+verso correspondientes. En la preparación de letra, una incidencia de incertidumbre
+alta o `fallback_non_synalepha_merge` marca como `doubtful` las sílabas del compás
+afectado; otras incidencias quedan como `review`. La ausencia de auditoría se indica
+como `unavailable`, nunca como una confirmación de que la letra sea correcta. Un
+contador global de incertidumbre alta genera una advertencia, pero no contamina todos
+los compases: la marca local requiere el detalle de la medida.
+
+El informe no altera el texto ni autoriza a corregirlo automáticamente. MusicXML,
+auditoría OMR y preparación fonética siguen siendo capas independientes. La elisión
+musical se conserva como componentes de una sola sílaba cantada; la revisión de la
+pronunciación y de su reparto fonético sigue pendiente.
+
 ## Arquitectura prevista
 
 1. **MusicXML/MXL → eventos musicales**: parte vocal, altura MIDI, pulsos, duración, silencios, ligaduras y compás; seleccionar el texto/idioma sin alterar la música.
