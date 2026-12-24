@@ -273,7 +273,7 @@ El exportador ahora utiliza \`prepared.words\`: coloca la palabra completa en la
 
 ### Comparación de inteligibilidad
 
-El flujo de GitHub Actions prepara Voz 1 con fragmentos sin elisiones: catalán en los compases 27–28 e inglés en los compases 19–21. Genera cuatro WAV: palabra completa a 90 BPM y a 70 BPM para cada idioma. Así se puede comparar el efecto del agrupamiento léxico y el de dar más tiempo a la articulación sin cambiar la voz, los fonemizadores ni los parámetros recomendados de inferencia.
+El flujo de GitHub Actions prepara Voz 1 con fragmentos sin elisiones y con agrupaciones MusicXML explícitas: catalán en los compases 27–28 (Recer) e inglés en los compases 19–21 (Leading). Genera cuatro WAV: agrupación léxica a 90 BPM y a 70 BPM para cada idioma. Así se puede comparar el efecto del agrupamiento y el de dar más tiempo a la articulación sin cambiar la voz, los fonemizadores ni los parámetros recomendados de inferencia.
 
 Se publican como artefacto los WAV, los proyectos \`.ustx\`, los mapas de fonemas y los informes. La comprobación automática detecta errores de fonemización y valida los WAV; no puede medir por sí sola si una persona entiende la letra. La valoración auditiva sigue siendo necesaria, especialmente para catalán.
 
