@@ -113,6 +113,23 @@ def prepare(data: dict[str, Any],
                 pending_tie = None
                 continue
             if last_syllable is not None:
+                continuation_audit = event.get("lyrics_audit")
+                if continuation_audit:
+                    continuation_incidences = continuation_audit.get("incidences", [])
+                    recognition = last_syllable["recognition"]
+                    for incidence in continuation_incidences:
+                        if incidence not in recognition["incidences"]:
+                            recognition["incidences"].append(incidence)
+                    recognition["alignment_mode"] = continuation_audit.get(
+                        "alignment_mode", recognition.get("alignment_mode")
+                    )
+                    if (any(item.get("uncertainty") == "high"
+                            for item in recognition["incidences"])
+                            or any(item.get("kind") == "fallback_non_synalepha_merge"
+                                   for item in recognition["incidences"])):
+                        recognition["status"] = "doubtful"
+                    elif recognition["incidences"] and recognition["status"] != "doubtful":
+                        recognition["status"] = "review"
                 continuation_kind = "tie" if pending_tie and pending_tie[0] == midi else "melisma"
                 last_syllable["note_events"].append(event_index)
                 last_syllable["pitch_events"].append({
