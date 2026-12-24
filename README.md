@@ -151,3 +151,13 @@ python corpus_g2p.py build/voz1-ca-lyrics.json --out build/g2p-review.json
 ```
 
 Se repite la extracción para Voz 1/Voz 2 y catalán/inglés (Voz 2 empieza en el compás 11). El corpus conserva cada aparición de una palabra, su parte, compás, eventos y división silábica, incluida la sinalefa. No deduplica contextos musicales: una misma palabra puede requerir una decisión distinta según el texto, el acento o la frase. Los campos IPA del candidato, proveedor, revisión humana y alineación fonema-sílaba empiezan vacíos o pendientes. No se inventan transcripciones ni se presupone que una salida de palabra completa pueda repartirse automáticamente entre las sílabas musicales.
+
+### Generación automática del corpus de ejemplo
+
+Para la partitura incluida, se pueden generar las cuatro combinaciones con:
+
+```powershell
+python generate_g2p_corpus.py
+```
+
+El resultado se escribe en `build/g2p/`: cuatro extracciones, cuatro preparaciones de letra y `g2p-review.json`. Se puede cambiar el directorio con `--out`. Los compases e idiomas están configurados para la partitura de ejemplo; no es un selector genérico de partituras. No se genera audio ni se ejecuta todavía un motor G2P.
