@@ -86,7 +86,7 @@ El módulo `prepare_lyrics.py` transforma el JSON del extractor en palabras y s�
 python prepare_lyrics.py build/voz1-ca.json --out build/voz1-ca-lyrics.json
 ```
 
-Respeta los marcadores MusicXML `begin`, `middle`, `end` y `single`; conserva la sinalefa `‿` como componentes separados sin decidir por su cuenta cómo debe pronunciarse; y agrupa las notas sin texto como prolongaciones de la sílaba anterior. Distingue las continuaciones por ligadura de las prolongaciones melismáticas y conserva todos los segmentos de altura y duración para el futuro motor.
+Respeta los marcadores MusicXML `begin`, `middle`, `end` y `single`; conserva la sinalefa `‿` como componentes separados sin decidir por su cuenta cómo debe pronunciarse; y agrupa las notas sin texto como prolongaciones de la sílaba anterior. Distingue las continuaciones por ligadura de las prolongaciones melismáticas y conserva todos los segmentos de altura y duración para el futuro motor. Además, registra el origen de cada límite de palabra: `musicxml_syllabic` cuando la partitura declara una secuencia `begin/middle/end`, y `musicxml_single_unverified` cuando una letra aparece como `single`. Este último caso **no demuestra que sea una palabra completa**: puede ser una sílaba aislada o un fragmento. El corpus conserva ese dato y mantiene la revisión léxica humana obligatoria para todos los registros.
 
 Las pronunciaciones manuales excepcionales se pueden registrar en `pronunciation_overrides.json`, por idioma y texto, en IPA:
 
