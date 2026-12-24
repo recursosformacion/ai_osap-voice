@@ -81,6 +81,7 @@ class ExportOpenUtauTests(unittest.TestCase):
         extracted, prepared = sample()
         prepared["words"] = [{
             "text": "Singing", "event_indices": [0, 1], "complete": True,
+            "segmentation_source": "musicxml_syllabic",
         }]
         score, report = build_score(
             extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
@@ -91,7 +92,22 @@ class ExportOpenUtauTests(unittest.TestCase):
             {"lyric": "+", "tone": 64, "duration": 240},
             {"rest": 480},
         ])
-        self.assertEqual(report["lyric_rendering"], "word_level")
+        self.assertEqual(report["lyric_rendering"], "musicxml_word_groups")
+        self.assertEqual(report["word_group_count"], 1)
+
+    def test_single_unverified_musicxml_token_is_not_treated_as_a_word_group(self):
+        extracted, prepared = sample()
+        prepared["words"] = [{
+            "text": "Singing", "event_indices": [0, 1], "complete": True,
+            "segmentation_source": "musicxml_single_unverified",
+        }]
+        score, report = build_score(
+            extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
+        )
+        self.assertEqual(score["notes"][0]["lyric"], "Sing")
+        self.assertEqual(score["notes"][1]["lyric"], "ing")
+        self.assertEqual(report["word_group_count"], 0)
+        self.assertEqual(report["unverified_word_tokens"], 1)
 
     def test_incomplete_word_falls_back_to_score_syllables(self):
         extracted, prepared = sample()
