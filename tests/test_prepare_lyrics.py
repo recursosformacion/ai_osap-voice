@@ -115,11 +115,22 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertEqual(left_component["musical_syllable_text"], "tre‿es")
         self.assertTrue(left_component["is_elision"])
 
-    def test_plain_space_does_not_create_an_elision(self):
-        result = prepare(self.source([event("foo bar,", "single")]))
+    def test_plain_space_ends_a_word_without_creating_an_elision(self):
+        source_event = event("foo bar,", "single")
+        source_event["lyric_fragments"] = [
+            {"text": "foo", "syllabic": "single", "separator_before": None},
+            {"text": "bar,", "syllabic": "single", "separator_before": "space",
+             "syllabic_inferred": True},
+        ]
+        result = prepare(self.source([source_event]))
         syllable = result["syllables"][0]
         self.assertFalse(syllable["is_elision"])
-        self.assertEqual(syllable["components"], ["foo bar,"])
+        self.assertEqual(syllable["components"], ["foo", "bar,"])
+        self.assertEqual([word["text"] for word in result["words"]], ["foo", "bar,"])
+        self.assertEqual([word["segmentation_source"] for word in result["words"]],
+                         ["musicxml_single_unverified", "musicxml_single_unverified"])
+        self.assertEqual(result["words"][0]["event_indices"], [0])
+        self.assertEqual(result["words"][1]["event_indices"], [0])
 
     def test_audit_incidence_on_melisma_measure_marks_previous_syllable(self):
         continuation = event(None, midi=64, start=1, duration=2, measure=2)
