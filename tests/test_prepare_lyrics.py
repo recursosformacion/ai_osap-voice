@@ -35,6 +35,8 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertEqual(result["words"][0]["measure_numbers"], [2, 3])
         self.assertEqual(result["syllables"][2]["measure"], 3)
         self.assertTrue(all(word["complete"] for word in result["words"]))
+        self.assertEqual(result["words"][0]["segmentation_source"], "musicxml_syllabic")
+        self.assertEqual(result["words"][1]["segmentation_source"], "musicxml_single_unverified")
 
     def test_preserves_elision_as_components(self):
         result = prepare(self.source([event("tre‿al", "single")]))
