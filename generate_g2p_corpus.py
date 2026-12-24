@@ -7,16 +7,22 @@ from extract_score import extract
 from prepare_lyrics import prepare
 from corpus_g2p import build_corpus
 
+OVERRIDES_FILE = Path(__file__).with_name("pronunciation_overrides.json")
+
 
 def generate(score: Path, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
+    overrides = (
+        json.loads(OVERRIDES_FILE.read_text(encoding="utf-8"))
+        if OVERRIDES_FILE.exists() else {}
+    )
     documents = []
     for part, first in (("1", 1), ("2", 11)):
         for language, lyric in (("ca", 1), ("en", 2)):
             extracted = extract(score, part_choice=part, lyric_number=lyric,
                                 bpm=90, first_measure=first, measure_count=8,
                                 language=language)
-            prepared = prepare(extracted)
+            prepared = prepare(extracted, overrides)
             documents.append(prepared)
             name = f"voz{part}-{language}"
             for suffix, data in (("", extracted), ("-lyrics", prepared)):
