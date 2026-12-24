@@ -115,6 +115,13 @@ class ExportOpenUtauTests(unittest.TestCase):
             "OpenUtau.Core.DiffSinger.DiffSingerEnglishPhonemizer",
         )
 
+    def test_prefers_exact_english_over_english_plus(self):
+        payload = {"phonemizers": [
+            {"id": "English", "name": "DiffSinger English", "tag": "English", "language": "DiffSinger"},
+            {"id": "EnglishPlus", "name": "DiffSinger English+ Phonemizer", "tag": "English+", "language": "DiffSinger"},
+        ]}
+        self.assertEqual(select_phonemizer(payload, "en"), "English")
+
     def test_refuses_ambiguous_language_phonemizers(self):
         payload = {"phonemizers": [
             {"id": "CatalanA", "name": "Catalan", "language": "ca"},
