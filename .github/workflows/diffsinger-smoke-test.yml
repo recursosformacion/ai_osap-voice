@@ -34,7 +34,7 @@ jobs:
         run: |
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           "$CLI" phonemizers --singer "$PWD/build/openutau/Singers/Chiaki" > build/phonemizers.json
-      - name: Export complete words on their first syllable
+      - name: Export whole-word and syllable-aligned scores
         run: |
           for lang in ca en; do
             if [ "$lang" = "ca" ]; then
@@ -43,99 +43,142 @@ jobs:
               verse=2; first=19; count=3
             fi
             for bpm in 90 70; do
-              python export_openutau.py "12 canço de la verge.musicxml" \
-                --part 1 --language "$lang" --lyric-number "$verse" --bpm "$bpm" \
+              base="build/voz1-${lang}-${bpm}"
+              common=(--part 1 --language "$lang" --lyric-number "$verse" --bpm "$bpm" \
                 --from-measure "$first" --measures "$count" \
                 --phonemizers-json build/phonemizers.json \
-                --singer "$PWD/build/openutau/Singers/Chiaki" \
-                --out "build/voz1-${lang}-word-${bpm}.ou-score.json"
+                --singer "$PWD/build/openutau/Singers/Chiaki")
+              python export_openutau.py "12 canço de la verge.musicxml" "${common[@]}" \
+                --out "${base}-word.ou-score.json"
+              python export_openutau.py "12 canço de la verge.musicxml" "${common[@]}" \
+                --syllable-level --out "${base}-syllable.ou-score.json"
             done
           done
-      - name: Create projects and inspect phoneme allocation
-        run: |
-          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
-          for lang in ca en; do
-            for bpm in 90 70; do
-              base="build/voz1-${lang}-word-${bpm}"
-              "$CLI" ustx "${base}.ou-score.json" --out "${base}.ustx"
-              "$CLI" phonemize "${base}.ustx" --singer "$PWD/build/openutau/Singers/Chiaki" > "${base}.phonemize.json"
-            done
-          done
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          for lang in ("ca", "en"):
-              for bpm in (90, 70):
-                  base = Path(f"build/voz1-{lang}-word-{bpm}")
-                  report = json.loads(Path(str(base) + ".ou-score.report.json").read_text())
-                  phon = json.loads(base.with_suffix(".phonemize.json").read_text())
-                  notes = [n for p in phon.get("parts", []) for n in p.get("notes", [])]
-                  print(f"{lang} {bpm} BPM: lyrics={[n.get('lyric') for n in notes]}")
-                  print(f"  rendering={report['lyric_rendering']}; warnings={report['warnings']}")
-                  expected_word = "Recer" if lang == "ca" else "Leading"
-                  if report["word_group_count"] < 1:
-                      raise SystemExit(f"{lang} {bpm}: no verified MusicXML word group was found")
-                  if not any(n.get("lyric") == expected_word for n in notes):
-                      raise SystemExit(f"{lang} {bpm}: expected complete word {expected_word!r} was not passed to phonemizer")
-                  if not any(n.get("lyric") == "+" for n in notes):
-                      raise SystemExit(f"{lang} {bpm}: continuation syllable marker is missing")
-                  errors = list(phon.get("errors", []))
-                  for part in phon.get("parts", []):
-                      errors.extend(p for p in part.get("phonemes", []) if p.get("error"))
-                  if errors:
-                      raise SystemExit(f"{lang} {bpm}: phoneme errors: {errors[:5]}")
-          PY
-      - name: Render four intelligibility comparison WAVs on CPU
+      - name: Resolve full-word phonemes and distribute them to syllables
         run: |
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           SINGER="$PWD/build/openutau/Singers/Chiaki"
           for lang in ca en; do
             for bpm in 90 70; do
-              base="build/voz1-${lang}-word-${bpm}"
-              "$CLI" render "${base}.ustx" --singer "$SINGER" --runner cpu \
-                --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
-                --seed 1 --out "${base}.wav"
+              base="build/voz1-${lang}-${bpm}"
+              "$CLI" ustx "${base}-word.ou-score.json" --out "${base}-word.ustx"
+              "$CLI" phonemize "${base}-word.ustx" --singer "$SINGER" > "${base}-word.phonemize.json"
+              python apply_phoneme_hints.py \
+                --word-score "${base}-word.ou-score.json" \
+                --word-report "${base}-word.ou-score.report.json" \
+                --word-phonemize "${base}-word.phonemize.json" \
+                --syllable-score "${base}-syllable.ou-score.json" \
+                --language "$lang" \
+                --out "${base}-hinted.ou-score.json"
+              "$CLI" ustx "${base}-hinted.ou-score.json" --out "${base}-hinted.ustx"
+              "$CLI" phonemize "${base}-hinted.ustx" --singer "$SINGER" > "${base}-hinted.phonemize.json"
             done
           done
-      - name: Verify all WAV files
+      - name: Verify word-context phoneme hints are assigned to each syllable note
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for lang in ("ca", "en"):
+              for bpm in (90, 70):
+                  base = Path(f"build/voz1-{lang}-{bpm}")
+                  report = json.loads(Path(str(base) + "-hinted.report.json").read_text())
+                  score = json.loads(Path(str(base) + "-hinted.ou-score.json").read_text())
+                  phon = json.loads(Path(str(base) + "-hinted.phonemize.json").read_text())
+                  if report["applied_word_count"] < 1 or report["skipped_word_count"]:
+                      raise SystemExit(f"{lang} {bpm}: word phoneme alignment incomplete: {report}")
+                  errors = list(phon.get("errors", []))
+                  for part in phon.get("parts", []):
+                      errors.extend(item for item in part.get("phonemes", []) if item.get("error"))
+                  if errors:
+                      raise SystemExit(f"{lang} {bpm}: hinted phoneme errors: {errors[:5]}")
+                  tick = int(score.get("start") or 0)
+                  starts = []
+                  for note in score["notes"]:
+                      starts.append(tick)
+                      tick += int(note.get("rest") or note.get("duration") or 0)
+                  note_by_tick = {
+                      int(note.get("tick") or 0): note
+                      for part in phon.get("parts", []) for note in part.get("notes", [])
+                  }
+                  for group in report["applied"]:
+                      for note_index, expected in zip(group["note_indices"], group["syllable_phonemes"]):
+                          note = note_by_tick.get(starts[note_index])
+                          if note is None:
+                              raise SystemExit(f"{lang} {bpm}: phonemized syllable note missing")
+                          actual = [phon["parts"][0]["phonemes"][i]["phoneme"] for i in note.get("phonemes", [])]
+                          if actual != expected:
+                              raise SystemExit(f"{lang} {bpm}: phoneme hint mismatch {actual} != {expected}")
+                  print(f"{lang} {bpm}: {report['applied_word_count']} word(s) distributed across syllable notes")
+          PY
+      - name: Render hinted syllables and 90 BPM reference on CPU
+        run: |
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          SINGER="$PWD/build/openutau/Singers/Chiaki"
+          for lang in ca en; do
+            for bpm in 90 70; do
+              base="build/voz1-${lang}-${bpm}"
+              "$CLI" render "${base}-hinted.ustx" --singer "$SINGER" --runner cpu \
+                --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
+                --seed 1 --out "${base}-hinted.wav"
+              if [ "$bpm" = "90" ]; then
+                "$CLI" ustx "${base}-syllable.ou-score.json" --out "${base}-syllable.ustx"
+                "$CLI" render "${base}-syllable.ustx" --singer "$SINGER" --runner cpu \
+                  --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
+                  --seed 1 --out "${base}-syllable.wav"
+              fi
+            done
+          done
+      - name: Verify WAV files
         run: |
           python - <<'PY'
           import wave
           from pathlib import Path
-          for lang in ("ca", "en"):
-              for bpm in (90, 70):
-                  path = Path(f"build/voz1-{lang}-word-{bpm}.wav")
-                  with wave.open(str(path), "rb") as wav:
-                      frames, rate, channels = wav.getnframes(), wav.getframerate(), wav.getnchannels()
-                      if frames <= 0 or rate != 44100:
-                          raise SystemExit(f"{path}: invalid WAV: {frames=} {rate=}")
-                      print(f"{path.name}: {frames/rate:.2f}s, {rate}Hz, {channels} channel(s), {path.stat().st_size} bytes")
+          paths = [
+              Path(f"build/voz1-{lang}-{bpm}-hinted.wav")
+              for lang in ("ca", "en") for bpm in (90, 70)
+          ] + [
+              Path(f"build/voz1-{lang}-90-syllable.wav")
+              for lang in ("ca", "en")
+          ]
+          for path in paths:
+              with wave.open(str(path), "rb") as wav:
+                  frames, rate, channels = wav.getnframes(), wav.getframerate(), wav.getnchannels()
+                  if frames <= 0 or rate != 44100:
+                      raise SystemExit(f"{path}: invalid WAV: {frames=} {rate=}")
+                  print(f"{path.name}: {frames/rate:.2f}s, {rate}Hz, {channels} channel(s), {path.stat().st_size} bytes")
           PY
-      - name: Upload comparison audio, projects and diagnostics
+      - name: Upload intelligibility audio, projects and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: diffsinger-chiaki-intelligibility-comparison
+          name: diffsinger-chiaki-phoneme-alignment-test
           path: |
-            build/voz1-ca-word-90.wav
-            build/voz1-ca-word-70.wav
-            build/voz1-en-word-90.wav
-            build/voz1-en-word-70.wav
-            build/voz1-ca-word-90.ustx
-            build/voz1-ca-word-70.ustx
-            build/voz1-en-word-90.ustx
-            build/voz1-en-word-70.ustx
-            build/voz1-ca-word-90.ou-score.json
-            build/voz1-ca-word-70.ou-score.json
-            build/voz1-en-word-90.ou-score.json
-            build/voz1-en-word-70.ou-score.json
-            build/voz1-ca-word-90.ou-score.report.json
-            build/voz1-ca-word-70.ou-score.report.json
-            build/voz1-en-word-90.ou-score.report.json
-            build/voz1-en-word-70.ou-score.report.json
-            build/voz1-ca-word-90.phonemize.json
-            build/voz1-ca-word-70.phonemize.json
-            build/voz1-en-word-90.phonemize.json
-            build/voz1-en-word-70.phonemize.json
+            build/voz1-ca-90-hinted.wav
+            build/voz1-ca-70-hinted.wav
+            build/voz1-en-90-hinted.wav
+            build/voz1-en-70-hinted.wav
+            build/voz1-ca-90-syllable.wav
+            build/voz1-en-90-syllable.wav
+            build/voz1-ca-90-hinted.ustx
+            build/voz1-ca-70-hinted.ustx
+            build/voz1-en-90-hinted.ustx
+            build/voz1-en-70-hinted.ustx
+            build/voz1-ca-90-hinted.ou-score.json
+            build/voz1-ca-70-hinted.ou-score.json
+            build/voz1-en-90-hinted.ou-score.json
+            build/voz1-en-70-hinted.ou-score.json
+            build/voz1-ca-90-hinted.report.json
+            build/voz1-ca-70-hinted.report.json
+            build/voz1-en-90-hinted.report.json
+            build/voz1-en-70-hinted.report.json
+            build/voz1-ca-90-hinted.phonemize.json
+            build/voz1-ca-70-hinted.phonemize.json
+            build/voz1-en-90-hinted.phonemize.json
+            build/voz1-en-70-hinted.phonemize.json
+            build/voz1-ca-90-word.phonemize.json
+            build/voz1-ca-70-word.phonemize.json
+            build/voz1-en-90-word.phonemize.json
+            build/voz1-en-70-word.phonemize.json
             build/phonemizers.json
             if-no-files-found: warn
