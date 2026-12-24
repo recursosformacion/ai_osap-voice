@@ -131,6 +131,15 @@ class ExportOpenUtauTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Elision"):
             build_score(extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer")
 
+    def test_refuses_space_separated_words_sharing_one_note_event(self):
+        extracted, prepared = sample()
+        prepared["syllables"][0]["lyric_fragments"] = [
+            {"text": "foo", "syllabic": "single", "separator_before": None},
+            {"text": "bar", "syllabic": "single", "separator_before": "space"},
+        ]
+        with self.assertRaisesRegex(ValueError, "space-separated lyric fragments"):
+            build_score(extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer")
+
     def test_explicit_elision_experiment_is_marked_in_report(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
