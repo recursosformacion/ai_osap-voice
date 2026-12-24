@@ -63,7 +63,7 @@ jobs:
           for lang in ("ca", "en"):
               for bpm in (90, 70):
                   base = Path(f"build/voz1-{lang}-word-{bpm}")
-                  report = json.loads(base.with_suffix(".report.json").read_text())
+                  report = json.loads(Path(str(base) + ".ou-score.report.json").read_text())
                   phon = json.loads(base.with_suffix(".phonemize.json").read_text())
                   notes = [n for p in phon.get("parts", []) for n in p.get("notes", [])]
                   print(f"{lang} {bpm} BPM: lyrics={[n.get('lyric') for n in notes]}")
@@ -122,10 +122,10 @@ jobs:
             build/voz1-ca-word-70.ou-score.json
             build/voz1-en-word-90.ou-score.json
             build/voz1-en-word-70.ou-score.json
-            build/voz1-ca-word-90.report.json
-            build/voz1-ca-word-70.report.json
-            build/voz1-en-word-90.report.json
-            build/voz1-en-word-70.report.json
+            build/voz1-ca-word-90.ou-score.report.json
+            build/voz1-ca-word-70.ou-score.report.json
+            build/voz1-en-word-90.ou-score.report.json
+            build/voz1-en-word-70.ou-score.report.json
             build/voz1-ca-word-90.phonemize.json
             build/voz1-ca-word-70.phonemize.json
             build/voz1-en-word-90.phonemize.json
