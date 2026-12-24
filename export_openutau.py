@@ -109,13 +109,13 @@ def build_score(
     word_starts: dict[int, str] = {}
     word_continuations: set[int] = set()
     warnings: list[str] = []
+    unverified_word_tokens = 0
+    word_group_count = 0
     if use_word_level_lyrics:
         for word in prepared.get("words") or []:
-            if not word.get("complete", False):
-                warnings.append(
-                    f"Incomplete MusicXML word {word.get('text')!r}; "
-                    "its syllables remain separate to avoid inventing missing text."
-                )
+            if (not word.get("complete", False)
+                    or word.get("segmentation_source") != "musicxml_syllabic"):
+                unverified_word_tokens += 1
                 continue
             word_text = str(word.get("text") or "").strip()
             event_indices = [int(value) for value in (word.get("event_indices") or [])]
@@ -128,13 +128,19 @@ def build_score(
                     "The exporter will not guess how to pronounce it."
                 )
             word_starts[first_event] = word_text
-            for event_index in event_indices[1:]:
+            word_group_count += 1
+            for event_index in event_indices[1:
                 if event_index in word_starts:
                     raise ValueError(
                         f"Two lexical words share event {event_index}; "
                         "the exporter will not guess how to pronounce the elision."
                     )
                 word_continuations.add(event_index)
+    if unverified_word_tokens:
+        warnings.append(
+            f"{unverified_word_tokens} MusicXML token(s) lack confirmed word boundaries; "
+            "they remain syllabic and are not joined automatically."
+        )
     notes: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
     pending_tie: int | None = None
@@ -269,7 +275,9 @@ def build_score(
         "lead_in_ticks": start_tick,
         "event_count": len(events),
         "render_note_count": len(notes),
-        "lyric_rendering": ("word_level" if use_word_level_lyrics else "syllable_level"),
+        "lyric_rendering": ("musicxml_word_groups" if word_group_count else "syllable_level"),
+        "word_group_count": word_group_count,
+        "unverified_word_tokens": unverified_word_tokens,
         "elision_policy": (
             "experimental_merge" if allow_unverified_elisions else "refuse_multi_component"
         ),
