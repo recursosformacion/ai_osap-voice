@@ -38,6 +38,13 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertEqual(result["words"][0]["segmentation_source"], "musicxml_syllabic")
         self.assertEqual(result["words"][1]["segmentation_source"], "musicxml_single_unverified")
 
+    def test_marks_interrupted_musicxml_word_as_incomplete(self):
+        result = prepare(self.source([
+            event("can", "begin"), event("llum", "single"),
+        ]))
+        self.assertFalse(result["words"][0]["complete"])
+        self.assertEqual(result["words"][0]["segmentation_source"], "musicxml_syllabic_incomplete")
+
     def test_preserves_elision_as_components(self):
         result = prepare(self.source([event("tre‿al", "single")]))
         syllable = result["syllables"][0]
