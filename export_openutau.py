@@ -179,6 +179,16 @@ def build_score(
             elif use_word_level_lyrics and index in word_continuations:
                 lyric = "+"
             elif len(components) > 1:
+                has_elision = any(
+                    item.get("separator_before") == "elision"
+                    for item in (syllable.get("lyric_fragments") or [])
+                )
+                if not has_elision:
+                    raise ValueError(
+                        f"Multiple space-separated lyric fragments {components!r} share "
+                        f"one musical event at measure {event.get('measure')} (event {index}); "
+                        "the score must provide at least one note event per separate word."
+                    )
                 if not allow_unverified_elisions:
                     raise ValueError(
                         f"Elision at measure {event.get('measure')} (event {index}) "
