@@ -23,6 +23,7 @@ def build_corpus(documents: list[dict[str, Any]]) -> dict[str, Any]:
             records.append({
                 "id": f"g2p-{len(records) + 1:05d}",
                 "language": language,
+                "lyric_number": document.get("lyric_number"),
                 "text": word.get("text", ""),
                 "source": document.get("source"),
                 "part": part.get("name"),
