@@ -55,6 +55,53 @@ def prepare(data: dict[str, Any],
             )
         open_word = None
 
+    def append_lexical_component(component_text: str, component_syllabic: str,
+                                  event_index: int, syllable_id: str,
+                                  measure_number: int | None) -> None:
+        nonlocal open_word
+        if component_syllabic not in ("single", "begin", "middle", "end"):
+            warnings.append(
+                f"Event {event_index} has unknown component syllabic value "
+                f"{component_syllabic!r}; treated as single."
+            )
+            component_syllabic = "single"
+
+        if component_syllabic == "single":
+            close_word(incomplete=open_word is not None)
+        elif component_syllabic == "begin":
+            close_word(incomplete=open_word is not None)
+            open_word = {"parts": [], "syllable_ids": [], "event_indices": [],
+                         "measure_numbers": []}
+        elif component_syllabic in ("middle", "end") and open_word is None:
+            open_word = {"parts": [], "syllable_ids": [], "event_indices": [],
+                         "measure_numbers": []}
+            warnings.append(
+                f"Event {event_index} begins with syllabic={component_syllabic!r}; "
+                "an implicit word start was created."
+            )
+
+        if component_syllabic in ("begin", "middle", "end"):
+            open_word["parts"].append(component_text)
+            if syllable_id not in open_word["syllable_ids"]:
+                open_word["syllable_ids"].append(syllable_id)
+            if event_index not in open_word["event_indices"]:
+                open_word["event_indices"].append(event_index)
+            if measure_number is not None and measure_number not in open_word["measure_numbers"]:
+                open_word["measure_numbers"].append(measure_number)
+        else:
+            words.append({
+                "id": f"w{len(words) + 1:04d}",
+                "text": component_text,
+                "syllable_ids": [syllable_id],
+                "event_indices": [event_index],
+                "measure_numbers": [measure_number] if measure_number is not None else [],
+                "complete": True,
+                "segmentation_source": "musicxml_single_unverified",
+            })
+
+        if component_syllabic == "end":
+            close_word()
+
     for event_index, event in enumerate(events):
         text = event.get("text")
         midi = event.get("midi")
@@ -66,6 +113,23 @@ def prepare(data: dict[str, Any],
                 pending_tie = None
                 continue
             if last_syllable is not None:
+                continuation_audit = event.get("lyrics_audit")
+                if continuation_audit:
+                    continuation_incidences = continuation_audit.get("incidences", [])
+                    recognition = last_syllable["recognition"]
+                    for incidence in continuation_incidences:
+                        if incidence not in recognition["incidences"]:
+                            recognition["incidences"].append(incidence)
+                    recognition["alignment_mode"] = continuation_audit.get(
+                        "alignment_mode", recognition.get("alignment_mode")
+                    )
+                    if (any(item.get("uncertainty") == "high"
+                            for item in recognition["incidences"])
+                            or any(item.get("kind") == "fallback_non_synalepha_merge"
+                                   for item in recognition["incidences"])):
+                        recognition["status"] = "doubtful"
+                    elif recognition["incidences"] and recognition["status"] != "doubtful":
+                        recognition["status"] = "review"
                 continuation_kind = "tie" if pending_tie and pending_tie[0] == midi else "melisma"
                 last_syllable["note_events"].append(event_index)
                 last_syllable["pitch_events"].append({
@@ -100,26 +164,37 @@ def prepare(data: dict[str, Any],
             )
             syllabic = "single"
 
-        if syllabic == "single":
-            close_word(incomplete=open_word is not None)
-        elif syllabic == "begin":
-            close_word(incomplete=open_word is not None)
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
-        elif syllabic in ("middle", "end") and open_word is None:
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [], "measure_numbers": []}
-            warnings.append(
-                f"Event {event_index} begins with syllabic={syllabic!r}; "
-                "an implicit word start was created."
-            )
-
         syllable_id = f"s{len(syllables) + 1:05d}"
         override = overrides.get(text) or overrides.get(text.casefold())
+        lyric_fragments = event.get("lyric_fragments") or []
+        components = [str(fragment.get("text", "")).strip()
+                      for fragment in lyric_fragments if str(fragment.get("text", "")).strip()]
+        if not components:
+            components = _components(text)
+        audit_measure = event.get("lyrics_audit")
+        incidences = (audit_measure or {}).get("incidences", [])
+        high_uncertainty = any(item.get("uncertainty") == "high" for item in incidences)
+        forced_doubt = any(item.get("kind") == "fallback_non_synalepha_merge"
+                           for item in incidences)
+        audit_status = ("doubtful" if high_uncertainty or forced_doubt else
+                        "review" if incidences else "ok" if audit_measure else "unavailable")
         syllable = {
             "id": syllable_id,
             "text": text,
             "syllabic": syllabic,
-            "components": _components(text),
-            "is_elision": ELISION_MARK in text,
+            "components": components,
+            "lyric_fragments": lyric_fragments,
+            "lyric_children": event.get("lyric_children"),
+            "lyric_markup": event.get("lyric_markup"),
+            "lyric_attributes": event.get("lyric_attributes"),
+            "component_syllabic": [fragment.get("syllabic") for fragment in lyric_fragments],
+            "is_elision": bool(event.get("is_elision") or ELISION_MARK in text),
+            "has_extend": bool(event.get("has_extend", False)),
+            "recognition": {
+                "status": audit_status,
+                "alignment_mode": (audit_measure or {}).get("alignment_mode"),
+                "incidences": incidences,
+            },
             "event_index": event_index,
             "measure": event.get("measure"),
             "start_beats": event.get("start_beats"),
@@ -140,31 +215,41 @@ def prepare(data: dict[str, Any],
         syllables.append(syllable)
         last_syllable = syllable
 
-        if syllabic in ("begin", "middle", "end"):
-            open_word["parts"].append(text)
-            open_word["syllable_ids"].append(syllable_id)
-            open_word["event_indices"].append(event_index)
-            if event.get("measure") is not None:
-                open_word["measure_numbers"].append(event["measure"])
+        if lyric_fragments and len(lyric_fragments) > 1:
+            # One musical event can carry several elided lexical components.
+            # Apply each component's own syllabic boundary without creating
+            # extra musical syllables or note attacks.
+            for fragment in lyric_fragments:
+                component_text = str(fragment.get("text", "")).strip()
+                if not component_text:
+                    continue
+                append_lexical_component(
+                    component_text,
+                    fragment.get("syllabic") or syllabic,
+                    event_index,
+                    syllable_id,
+                    event.get("measure"),
+                )
         else:
-            words.append({
-                "id": f"w{len(words) + 1:04d}",
-                "text": text,
-                "syllable_ids": [syllable_id],
-                "event_indices": [event_index],
-                "measure_numbers": [event["measure"]] if event.get("measure") is not None else [],
-                "complete": True,
-                "segmentation_source": "musicxml_single_unverified",
-            })
+            append_lexical_component(
+                text, syllabic, event_index, syllable_id, event.get("measure")
+            )
 
         if tie in ("start", "continue") and midi is not None:
             pending_tie = (midi, event_index)
         elif tie == "stop":
             pending_tie = None
-        if syllabic == "end":
-            close_word()
-
     close_word(incomplete=open_word is not None)
+
+    audit_summary = data.get("lyrics_audit")
+    if audit_summary:
+        totals = audit_summary.get("totals", {})
+        high_total = int(totals.get("high_uncertainty_count", 0) or 0)
+        if high_total:
+            warnings.append(
+                f"OMR audit reports {high_total} high-uncertainty lyric item(s); "
+                "only affected measures are marked doubtful when their detail is available."
+            )
 
     return {
         "source": data.get("source"),
@@ -177,6 +262,12 @@ def prepare(data: dict[str, Any],
         "duration_seconds": data.get("duration_seconds"),
         "words": words,
         "syllables": syllables,
+        "lyrics_audit": audit_summary,
+        "recognition": {
+            "doubtful_syllables": sum(s["recognition"]["status"] == "doubtful" for s in syllables),
+            "review_syllables": sum(s["recognition"]["status"] == "review" for s in syllables),
+            "audit_unavailable_syllables": sum(s["recognition"]["status"] == "unavailable" for s in syllables),
+        },
         "phonemization": {
             "status": (
                 "complete" if syllables and all(s["phonemes"] for s in syllables)
