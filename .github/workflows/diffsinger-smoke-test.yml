@@ -48,7 +48,7 @@ jobs:
                 --from-measure "$first" --measures "$count" \
                 --phonemizers-json build/phonemizers.json \
                 --singer "$PWD/build/openutau/Singers/Chiaki" \
-                --out "build/voz1-\${lang}-word-\${bpm}.ou-score.json"
+                --out "build/voz1-${lang}-word-${bpm}.ou-score.json"
             done
           done
       - name: Create projects and inspect phoneme allocation
@@ -56,9 +56,9 @@ jobs:
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           for lang in ca en; do
             for bpm in 90 70; do
-              base="build/voz1-\${lang}-word-\${bpm}"
-              "$CLI" ustx "\${base}.ou-score.json" --out "\${base}.ustx"
-              "$CLI" phonemize "\${base}.ustx" --singer "$PWD/build/openutau/Singers/Chiaki" > "\${base}.phonemize.json"
+              base="build/voz1-${lang}-word-${bpm}"
+              "$CLI" ustx "${base}.ou-score.json" --out "${base}.ustx"
+              "$CLI" phonemize "${base}.ustx" --singer "$PWD/build/openutau/Singers/Chiaki" > "${base}.phonemize.json"
             done
           done
           python - <<'PY'
@@ -91,10 +91,10 @@ jobs:
           SINGER="$PWD/build/openutau/Singers/Chiaki"
           for lang in ca en; do
             for bpm in 90 70; do
-              base="build/voz1-\${lang}-word-\${bpm}"
-              "$CLI" render "\${base}.ustx" --singer "$SINGER" --runner cpu \
+              base="build/voz1-${lang}-word-${bpm}"
+              "$CLI" render "${base}.ustx" --singer "$SINGER" --runner cpu \
                 --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
-                --seed 1 --out "\${base}.wav"
+                --seed 1 --out "${base}.wav"
             done
           done
       - name: Verify all WAV files
