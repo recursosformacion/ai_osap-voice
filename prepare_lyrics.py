@@ -46,7 +46,7 @@ def prepare(data: dict[str, Any],
             "event_indices": list(open_word["event_indices"]),
             "measure_numbers": measures,
             "complete": not incomplete,
-            "segmentation_source": "musicxml_syllabic",
+            "segmentation_source": ("musicxml_syllabic_incomplete" if incomplete else "musicxml_syllabic"),
         }
         words.append(word)
         if incomplete:
