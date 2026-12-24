@@ -261,34 +261,22 @@ La evaluación nueva conserva los registros de sílabas, sus referencias musical
 
 ## Primera prueba de canto con OpenUtau-Chiaki / DiffSinger
 
-Se incorpora un puente experimental desde MusicXML hasta un sintetizador neuronal de canto real. No se ejecutan directamente los ONNX: se utiliza el CLI oficial de OpenUtau-Chiaki, que incluye CHiAKi, sus fonemizadores y el render DiffSinger para CPU.
+Se incorpora un puente experimental desde MusicXML hasta un sintetizador neuronal de canto real. Se utiliza el CLI de OpenUtau-Chiaki, que incluye CHiAKi, sus fonemizadores y el render DiffSinger para CPU.
 
-La voz CHiAKi tiene inglés entre sus idiomas principales; catalán figura como experimental. La voz exige atribución al publicar (por ejemplo, \`Vocal: CHiAKi (DiffSinger)\`). Su licencia permite obras comerciales y contempla integración en aplicaciones; si el producto que la incorpora es de pago, hay que contactar con la autora. La voz no se redistribuye por separado. El vocoder incluido tiene licencia Apache-2.0. Verifica siempre los términos vigentes antes de distribuir un producto.
+La voz CHiAKi tiene inglés entre sus idiomas entrenados; catalán se construye a partir de fonemas existentes y presenta un acento más marcado. Por tanto, que la fonemización catalana termine sin errores no acredita una pronunciación catalana natural. La voz exige atribución al publicar (por ejemplo, \`Vocal: CHiAKi (DiffSinger)\`). Su licencia permite obras comerciales y contempla integración en aplicaciones; si el producto que la incorpora es de pago, hay que contactar con la autora. El vocoder incluido tiene licencia Apache-2.0. Verifica siempre los términos vigentes antes de distribuir un producto.
 
-### Render automático de prueba
+### Corrección importante: enviar palabras completas al fonemizador
 
-GitHub Actions descarga la versión fijada de OpenUtau-Chiaki CLI, comprueba SHA-256, descubre los fonemizadores instalados y prepara un fragmento corto de Voz 1 (compases 2–4) en catalán e inglés. El fragmento evita las elisiones de la partitura de prueba para no inventar cómo resolver dos componentes léxicos sobre una sola nota.
+La primera prueba colocaba cada sílaba MusicXML como si fuera una palabra independiente. Por ejemplo, una palabra inglesa dividida entre varias notas llegaba al fonemizador como dos entradas separadas. Aunque los fonemas fueran técnicamente válidos, se perdía el contexto léxico y la unión natural de la palabra.
 
-El flujo ejecuta la fonemización y renderiza WAV a 44,1 kHz por CPU. Publica como artefacto los WAV, los proyectos \`.ustx\`, el mapa de fonemas y el informe de trazabilidad. Es una prueba técnica de extremo a extremo, no una validación de la pronunciación catalana ni una aprobación artística.
+El exportador ahora utiliza \`prepared.words\`: coloca la palabra completa en la primera nota de su grupo silábico y \`+\` en las notas siguientes. Es el modo de entrada recomendado por OpenUtau-Chiaki para palabras de varias sílabas. Las notas y sus alturas/duraciones se conservan; no se cambia la partitura. Las palabras incompletas por comenzar o terminar un fragmento se mantienen en modo silábico y quedan advertidas. Las elisiones que asignan dos palabras a una misma nota siguen bloqueadas salvo experimento explícito.
 
-Para ejecutarlo localmente con OpenUtau-Chiaki instalado:
+### Comparación de inteligibilidad
 
-1. Consultar el ejecutable \`OpenUtau.Cli\` que acompaña a la aplicación.
-2. Obtener la lista real de fonemizadores:
-   \`\`\`powershell
-   .\\OpenUtau.Cli.exe phonemizers --singer "C:\\ruta\\OpenUtau-Chiaki\\Singers\\Chiaki" > build\\phonemizers.json
-   \`\`\`
-3. Exportar el fragmento:
-   \`\`\`powershell
-   python export_openutau.py "12 canço de la verge.musicxml" --part 1 --language en --lyric-number 2 --bpm 90 --from-measure 2 --measures 3 --phonemizers-json build/phonemizers.json --singer "C:\\ruta\\Singers\\Chiaki" --out build\\voz1-en.ou-score.json
-   \`\`\`
-4. Crear el proyecto, comprobar fonemas y renderizar:
-   \`\`\`powershell
-   .\\OpenUtau.Cli.exe ustx build\\voz1-en.ou-score.json --out build\\voz1-en.ustx
-   .\\OpenUtau.Cli.exe phonemize build\\voz1-en.ustx --singer "C:\\ruta\\Singers\\Chiaki"
-   .\\OpenUtau.Cli.exe render build\\voz1-en.ustx --singer "C:\\ruta\\Singers\\Chiaki" --runner cpu --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 --seed 1 --out build\\voz1-en.wav
-   \`\`\`
+El flujo de GitHub Actions prepara Voz 1, compases 5–8, en catalán e inglés. Genera cuatro WAV: palabra completa a 90 BPM y a 70 BPM para cada idioma. Así se puede comparar el efecto del agrupamiento léxico y el de dar más tiempo a la articulación sin cambiar la voz, los fonemizadores ni los parámetros recomendados de inferencia.
 
-El exportador conserva la métrica, el tempo, las alturas, las duraciones, los silencios, las continuaciones melismáticas y las ligaduras. Rechaza por defecto una elisión que reúna varios componentes léxicos en una sola nota: no se fuerza una pronunciación dudosa. La opción \`--allow-unverified-elisions\` solo permite una prueba marcada expresamente como experimental.
+Se publican como artefacto los WAV, los proyectos \`.ustx\`, los mapas de fonemas y los informes. La comprobación automática detecta errores de fonemización y valida los WAV; no puede medir por sí sola si una persona entiende la letra. La valoración auditiva sigue siendo necesaria, especialmente para catalán.
 
-El resultado de este puente será la primera referencia audible. Después habrá que revisar los errores fonéticos, la pronunciación catalana, la distribución de consonantes y vocales, la continuidad de las elisiones y la sincronización con el acompañamiento antes de pensar en producción.
+Para comparar con el modo anterior, el exportador conserva \`--syllable-level\`. El comportamiento normal ahora es palabra completa en la primera nota y \`+\` en las siguientes.
+
+El exportador conserva métrica, tempo, alturas, duraciones, silencios, continuaciones melismáticas y ligaduras. No inventa palabras para grupos incompletos ni fuerza una pronunciación dudosa en las elisiones. La prioridad de esta fase es conseguir una voz inteligible antes de ampliar a Voz 2, frases largas, elisiones y mezcla con acompañamiento.
