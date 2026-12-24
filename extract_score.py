@@ -203,7 +203,8 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
 
     if not candidates:
         raise ValueError(f"No notes or rests found in part {part_number} for the selected measures.")
-    if language is not None and not any(lyric is not None or raw_payload is not None\n                                      for _, _, _, lyric, raw_payload in candidates):
+    if language is not None and not any(lyric is not None or raw_payload is not None
+                                      for _, _, _, lyric, raw_payload in candidates):
         raise ValueError(
             f"No lyrics were found for language {language!r} "
             f"(MusicXML lyric number {lyric_number}) in the selected part and measures."
