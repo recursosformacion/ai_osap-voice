@@ -72,10 +72,13 @@ jobs:
                   notes = [n for p in phon.get("parts", []) for n in p.get("notes", [])]
                   print(f"{lang} {bpm} BPM: lyrics={[n.get('lyric') for n in notes]}")
                   print(f"  rendering={report['lyric_rendering']}; warnings={report['warnings']}")
-                  if report["lyric_rendering"] != "word_level":
-                      raise SystemExit(f"{lang} {bpm}: word-level lyric placement not active")
-                  if not notes or not any(len(str(n.get("lyric", ""))) > 3 for n in notes):
-                      raise SystemExit(f"{lang} {bpm}: complete word was not passed to phonemizer")
+                  expected_word = "Recer" if lang == "ca" else "Leading"
+                  if report["word_group_count"] < 1:
+                      raise SystemExit(f"{lang} {bpm}: no verified MusicXML word group was found")
+                  if not any(n.get("lyric") == expected_word for n in notes):
+                      raise SystemExit(f"{lang} {bpm}: expected complete word {expected_word!r} was not passed to phonemizer")
+                  if not any(n.get("lyric") == "+" for n in notes):
+                      raise SystemExit(f"{lang} {bpm}: continuation syllable marker is missing")
                   errors = list(phon.get("errors", []))
                   for part in phon.get("parts", []):
                       errors.extend(p for p in part.get("phonemes", []) if p.get("error"))
