@@ -239,9 +239,6 @@ def prepare(data: dict[str, Any],
             pending_tie = (midi, event_index)
         elif tie == "stop":
             pending_tie = None
-        if syllabic == "end":
-            close_word()
-
     close_word(incomplete=open_word is not None)
 
     audit_summary = data.get("lyrics_audit")
