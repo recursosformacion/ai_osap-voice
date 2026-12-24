@@ -27,6 +27,18 @@ class LexicalReviewReportTests(unittest.TestCase):
         self.assertIsNone(first["reviewed_lexical_text"])
         self.assertIn("word_boundary_not_confirmed", first["review_flags"])
 
+    def test_context_does_not_cross_between_lyric_numbers(self):
+        corpus = {"records": [
+            {"id": "one", "language": "ca", "part": "Voz 1", "source": "score",
+             "lyric_number": 1, "text": "Ver", "syllables": []},
+            {"id": "three", "language": "ca", "part": "Voz 1", "source": "score",
+             "lyric_number": 3, "text": "La", "syllables": []},
+        ]}
+        result = build_review_report(corpus)["records"]
+        self.assertIsNone(result[0]["context_after"])
+        self.assertIsNone(result[1]["context_before"])
+        self.assertEqual([item["lyric_number"] for item in result], [1, 3])
+
     def test_flags_elision_components_without_splitting_them(self):
         corpus = {"records": [{
             "id": "x", "language": "ca", "part": "Voz 1", "source": "score",
