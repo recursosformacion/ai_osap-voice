@@ -85,6 +85,7 @@ def build_score(
     singer: str,
     phonemizer: str,
     allow_unverified_elisions: bool = False,
+    use_word_level_lyrics: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Build the CLI score and a traceability report from extractor outputs."""
     events = extracted.get("events") or []
@@ -105,9 +106,37 @@ def build_score(
             if event_index is not None and int(event_index) != first:
                 continuation[int(event_index)] = syllable
 
+    word_starts: dict[int, str] = {}
+    word_continuations: set[int] = set()
+    warnings: list[str] = []
+    if use_word_level_lyrics:
+        for word in prepared.get("words") or []:
+            if not word.get("complete", False):
+                warnings.append(
+                    f"Incomplete MusicXML word {word.get('text')!r}; "
+                    "its syllables remain separate to avoid inventing missing text."
+                )
+                continue
+            word_text = str(word.get("text") or "").strip()
+            event_indices = [int(value) for value in (word.get("event_indices") or [])]
+            if not word_text or not event_indices:
+                continue
+            first_event = event_indices[0]
+            if first_event in word_starts or first_event in word_continuations:
+                raise ValueError(
+                    f"Two lexical words share event {first_event}; this may be an elision. "
+                    "The exporter will not guess how to pronounce it."
+                )
+            word_starts[first_event] = word_text
+            for event_index in event_indices[1:]:
+                if event_index in word_starts:
+                    raise ValueError(
+                        f"Two lexical words share event {event_index}; "
+                        "the exporter will not guess how to pronounce the elision."
+                    )
+                word_continuations.add(event_index)
     notes: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
-    warnings: list[str] = []
     pending_tie: int | None = None
     last_sung = False
 
@@ -136,7 +165,11 @@ def build_score(
                     str(item).strip() for item in (syllable.get("components") or [])
                     if str(item).strip()
                 ]
-            if len(components) > 1:
+            if use_word_level_lyrics and index in word_starts:
+                lyric = word_starts[index]
+            elif use_word_level_lyrics and index in word_continuations:
+                lyric = "+"
+            elif len(components) > 1:
                 if not allow_unverified_elisions:
                     raise ValueError(
                         f"Elision at measure {event.get('measure')} (event {index}) "
@@ -236,6 +269,7 @@ def build_score(
         "lead_in_ticks": start_tick,
         "event_count": len(events),
         "render_note_count": len(notes),
+        "lyric_rendering": ("word_level" if use_word_level_lyrics else "syllable_level"),
         "elision_policy": (
             "experimental_merge" if allow_unverified_elisions else "refuse_multi_component"
         ),
@@ -262,6 +296,8 @@ def main() -> None:
     parser.add_argument("--phonemizer", help="Explicit OpenUtau phonemizer id")
     parser.add_argument("--singer", required=True, help="Path to the CHiAKi singer folder")
     parser.add_argument("--allow-unverified-elisions", action="store_true")
+    parser.add_argument("--syllable-level", action="store_true",
+                        help="disable word-level lyric placement for comparison")
     parser.add_argument("--out", type=Path, required=True, help="OpenUtau score JSON")
     args = parser.parse_args()
 
@@ -295,6 +331,7 @@ def main() -> None:
     score, report = build_score(
         extracted, prepared, args.singer, phonemizer,
         allow_unverified_elisions=args.allow_unverified_elisions,
+        use_word_level_lyrics=not args.syllable_level,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(score, ensure_ascii=False, indent=2), encoding="utf-8")
