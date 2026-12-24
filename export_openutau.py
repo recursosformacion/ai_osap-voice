@@ -58,7 +58,9 @@ def select_phonemizer(payload: Any, language: str) -> str:
         elif any(any(alias.replace(" ", "") in value for alias in wanted[1:])
                  for value in normalized[1:]):
             approximate.append(identifier)
-    candidates = [value for value in exact + approximate if value]
+    # Prefer an exact language/tag match (English) over approximate variants
+    # such as English+, ARPA+, or a dialect-specific extension.
+    candidates = [value for value in (exact if exact else approximate) if value]
     if not candidates:
         available = ", ".join(
             f"{item.get('id')} [{item.get('language') or item.get('tag') or item.get('name')}]"
