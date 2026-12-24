@@ -33,7 +33,7 @@ class G2PCorpusTests(unittest.TestCase):
         self.assertEqual(record["review_status"], "pending")
         self.assertEqual(record["alignment_status"], "pending")
         self.assertEqual(record["segmentation_source"], "musicxml_syllabic")
-        self.assertFalse(record["lexical_review_required"])
+        self.assertTrue(record["lexical_review_required"])
 
     def test_preserves_multiple_occurrences_instead_of_deduplicating_context(self):
         doc = {
