@@ -18,8 +18,33 @@ def build_corpus(documents: list[dict[str, Any]]) -> dict[str, Any]:
         syllables_by_id = {item["id"]: item for item in document.get("syllables", [])}
         part = document.get("part") or {}
         for word in document.get("words", []):
-            syllables = [syllables_by_id[sid] for sid in word.get("syllable_ids", [])
-                         if sid in syllables_by_id]
+            component_map = word.get("syllable_components")
+            if component_map:
+                syllables = []
+                for component in component_map:
+                    source_syllable = syllables_by_id.get(component.get("syllable_id"))
+                    if source_syllable is None:
+                        continue
+                    syllables.append({
+                        **source_syllable,
+                        "text": component.get("text", source_syllable.get("text")),
+                        "components": [component.get("text", source_syllable.get("text"))],
+                        "lexical_component": component.get("text"),
+                        "musical_syllable_text": component.get(
+                            "musical_syllable_text", source_syllable.get("text")
+                        ),
+                        "is_elision": bool(component.get(
+                            "is_elision", source_syllable.get("is_elision")
+                        )),
+                        "component_index": component.get("component_index", 0),
+                        "component_count": component.get("component_count", 1),
+                        "syllabic": component.get("syllabic", source_syllable.get("syllabic")),
+                    })
+            else:
+                # Backward compatibility for prepared lyric JSON created before
+                # lexical component mappings were added.
+                syllables = [syllables_by_id[sid] for sid in word.get("syllable_ids", [])
+                             if sid in syllables_by_id]
             records.append({
                 "id": f"g2p-{len(records) + 1:05d}",
                 "language": language,
