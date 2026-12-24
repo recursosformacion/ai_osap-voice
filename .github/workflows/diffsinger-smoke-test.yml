@@ -37,11 +37,15 @@ jobs:
       - name: Export complete words on their first syllable
         run: |
           for lang in ca en; do
-            if [ "$lang" = "ca" ]; then verse=1; else verse=2; fi
+            if [ "$lang" = "ca" ]; then
+              verse=1; first=27; count=2
+            else
+              verse=2; first=19; count=3
+            fi
             for bpm in 90 70; do
               python export_openutau.py "12 canço de la verge.musicxml" \
                 --part 1 --language "$lang" --lyric-number "$verse" --bpm "$bpm" \
-                --from-measure 5 --measures 4 \
+                --from-measure "$first" --measures "$count" \
                 --phonemizers-json build/phonemizers.json \
                 --singer "$PWD/build/openutau/Singers/Chiaki" \
                 --out "build/voz1-\${lang}-word-\${bpm}.ou-score.json"
