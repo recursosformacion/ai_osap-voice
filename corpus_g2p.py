@@ -28,6 +28,8 @@ def build_corpus(documents: list[dict[str, Any]]) -> dict[str, Any]:
                 "part": part.get("name"),
                 "part_number": part.get("number"),
                 "measure_numbers": list(word.get("measure_numbers", [])),
+                "segmentation_source": word.get("segmentation_source", "unknown"),
+                "lexical_review_required": word.get("segmentation_source") != "musicxml_syllabic",
                 "event_indices": list(word.get("event_indices", [])),
                 "syllables": [{
                     "text": syllable.get("text"),
