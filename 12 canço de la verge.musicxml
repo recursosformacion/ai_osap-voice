@@ -41,25 +41,25 @@
     <credit-words default-x="1290" default-y="1720" font-size="11" justify="right" valign="top">Editorial BOl LEAU Pau Casals</credit-words>
   </credit>
   <part-list>
-    <score-part id="Pd8fa19a2560ab5e05a25023430b488e5">
+    <score-part id="Pcbec8ed32ccf79ff03f2cb5f718aae58">
       <part-name>Voz 1</part-name>
       <part-abbreviation>V1</part-abbreviation>
     </score-part>
-    <score-part id="P0854856175f74752b7adbf201bbb51a9">
+    <score-part id="P8ca0e467a3018a91f9c0348e3510c2e8">
       <part-name>Voz 2</part-name>
       <part-abbreviation>V2</part-abbreviation>
     </score-part>
-    <score-part id="P2483c6e4f70cfb16ca4fc84ce6f446d6">
+    <score-part id="P6abe21e5868d050a28aadd90007c987f">
       <part-name>Teclado (MD)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
-    <score-part id="P683c660849551b0d3b374d7320572b13">
+    <score-part id="P0d5d6e06b1ed5f00c75cdfbf7a1697c0">
       <part-name>Teclado (MI)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="Pd8fa19a2560ab5e05a25023430b488e5">
+  <part id="Pcbec8ed32ccf79ff03f2cb5f718aae58">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -76,12 +76,12 @@
           <line>2</line>
         </clef>
       </attributes>
-      <direction>
+      <direction placement="above">
         <direction-type>
-          <words default-y="45" font-weight="bold">Poco andante Tots * = ca. 54)</words>
+          <words default-y="45" font-weight="bold">Poco andante</words>
         </direction-type>
       </direction>
-      <direction>
+      <direction placement="above">
         <direction-type>
           <metronome parentheses="no">
             <beat-unit>quarter</beat-unit>
@@ -116,6 +116,9 @@
         <lyric name="1" number="1">
           <syllabic>end</syllabic>
           <text>tre</text>
+          <elision> </elision>
+          <syllabic>begin</syllabic>
+          <text>al</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>end</syllabic>
@@ -130,8 +133,8 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>begin</syllabic>
-          <text>al tao</text>
+          <syllabic>middle</syllabic>
+          <text>tao</text>
         </lyric>
       </note>
       <note>
@@ -497,7 +500,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>vi</text>
         </lyric>
         <lyric name="2" number="2">
@@ -516,6 +519,16 @@
     </measure>
     <!--========================= Measure 10 =========================-->
     <measure implicit="no" number="10">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">3rd time molto rit.</words>
+        </direction-type>
+      </direction>
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">3rd time Fine</words>
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>D</step>
@@ -558,6 +571,20 @@
     <!--========================= Measure 11 =========================-->
     <measure implicit="no" number="11">
       <print new-system="yes" />
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">Piu mosso mp espressivo</words>
+        </direction-type>
+      </direction>
+      <direction placement="above">
+        <direction-type>
+          <metronome parentheses="no">
+            <beat-unit>quarter</beat-unit>
+            <per-minute>72</per-minute>
+          </metronome>
+        </direction-type>
+        <sound tempo="72" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics default-x="-36" default-y="-80">
@@ -581,6 +608,14 @@
           <syllabic>single</syllabic>
           <text>Vir</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>La</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>High</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -596,6 +631,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>gin</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>boi</text>
         </lyric>
       </note>
       <note>
@@ -616,6 +655,14 @@
           <syllabic>single</syllabic>
           <text>moth</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ra</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>bove</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -631,6 +678,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>er</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>flo</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
     </measure>
@@ -651,10 +706,23 @@
           <syllabic>single</syllabic>
           <text>kind,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>tant</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>roofs</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 13 =========================-->
     <measure implicit="no" number="13">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>G</step>
@@ -668,6 +736,14 @@
           <syllabic>single</syllabic>
           <text>pre</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>da</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Rise</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -676,6 +752,14 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>munt</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -691,6 +775,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>cap</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>les</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>mists</text>
         </lyric>
       </note>
       <note>
@@ -708,10 +800,28 @@
           <syllabic>single</syllabic>
           <text>tive</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ca</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>to</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 14 =========================-->
     <measure implicit="no" number="14">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -727,6 +837,14 @@
           <syllabic>single</syllabic>
           <text>ev</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>re</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heav</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -739,7 +857,20 @@
           <syllabic>single</syllabic>
           <text>ra</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>nes</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>en.</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 15 =========================-->
     <measure implicit="no" number="15">
@@ -759,6 +890,14 @@
           <syllabic>single</syllabic>
           <text>Keep</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>es</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Like</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -770,6 +909,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us.</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>prec</text>
         </lyric>
       </note>
       <note>
@@ -787,6 +930,14 @@
           <syllabic>single</syllabic>
           <text>full</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>fer.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>fer</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -803,6 +954,10 @@
           <syllabic>single</syllabic>
           <text>of</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>ven</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 16 =========================-->
@@ -818,10 +973,23 @@
           <syllabic>single</syllabic>
           <text>joy.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ros.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>prayer</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 17 =========================-->
     <measure implicit="no" number="17">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -836,6 +1004,17 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>In</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>que</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
+          <text>ens</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Form</text>
         </lyric>
       </note>
       <note>
@@ -853,6 +1032,14 @@
           <syllabic>single</syllabic>
           <text>thy</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>por</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -868,6 +1055,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>ho</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>earth</text>
         </lyric>
       </note>
       <note>
@@ -885,7 +1080,16 @@
           <syllabic>single</syllabic>
           <text>ly</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>as</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18">
@@ -896,6 +1100,22 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
+        <lyric name="1" number="1">
+          <syllabic>single</syllabic>
+          <text>glo</text>
+        </lyric>
+        <lyric name="2" number="2">
+          <syllabic>begin</syllabic>
+          <text>pres</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ter</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>cen</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -906,11 +1126,19 @@
         <type>quarter</type>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
-          <text>glo ria.</text>
+          <text>ria.</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>end</syllabic>
+          <text>ence.</text>
+        </lyric>
+        <lyric name="3" number="3">
           <syllabic>single</syllabic>
-          <text>pres ence.</text>
+          <text>ra.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>ing. ing.</text>
         </lyric>
       </note>
     </measure>
@@ -931,6 +1159,14 @@
           <syllabic>single</syllabic>
           <text>With</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>Us</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Per</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -946,6 +1182,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>vol</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>fumes</text>
         </lyric>
       </note>
       <note>
@@ -963,6 +1207,14 @@
           <syllabic>single</syllabic>
           <text>on</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>ten</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>from</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -976,6 +1228,14 @@
           <text>tres</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>single</syllabic>
+          <text>the</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>per</text>
+        </lyric>
+        <lyric name="4" number="4">
           <syllabic>single</syllabic>
           <text>the</text>
         </lyric>
@@ -999,10 +1259,23 @@
           <syllabic>single</syllabic>
           <text>path,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>fums</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heights</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 21 =========================-->
     <measure implicit="no" number="21">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1018,6 +1291,14 @@
           <syllabic>begin</syllabic>
           <text>Lead</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Float</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1031,6 +1312,14 @@
           <text>ro</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>end</syllabic>
+          <text>ing</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>la</text>
+        </lyric>
+        <lyric name="4" number="4">
           <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
@@ -1050,6 +1339,14 @@
           <syllabic>single</syllabic>
           <text>us</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ser</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>all</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1066,7 +1363,16 @@
           <syllabic>single</syllabic>
           <text>all</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ra</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 22 =========================-->
     <measure implicit="no" number="22">
@@ -1137,6 +1443,11 @@
     </measure>
     <!--========================= Measure 23 =========================-->
     <measure implicit="no" number="23">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">f poco rit.</words>
+        </direction-type>
+      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics default-x="-36" default-y="-80">
@@ -1161,6 +1472,10 @@
           <syllabic>single</syllabic>
           <text>els</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>As</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1181,6 +1496,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>our</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
       <note>
@@ -1203,6 +1526,14 @@
           <syllabic>single</syllabic>
           <text>way</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>nit</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>winds</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1224,6 +1555,10 @@
           <syllabic>single</syllabic>
           <text>with</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>at</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 24 =========================-->
@@ -1243,11 +1578,24 @@
           <syllabic>single</syllabic>
           <text>song:</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>vent</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>night</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 25 =========================-->
     <measure implicit="no" number="25">
       <print new-system="yes" />
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>C</step>
@@ -1262,6 +1610,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>Help</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Ev</text>
         </lyric>
       </note>
       <note>
@@ -1279,6 +1631,14 @@
           <syllabic>single</syllabic>
           <text>us</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>mo</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>er</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1290,6 +1650,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>rise</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ros</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>sing</text>
         </lyric>
       </note>
       <note>
@@ -1305,10 +1673,28 @@
           <syllabic>single</syllabic>
           <text>prop</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>us</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thy</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 26 =========================-->
     <measure implicit="no" number="26">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -1319,6 +1705,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>heay</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>can</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>prais</text>
         </lyric>
       </note>
       <note>
@@ -1341,7 +1735,20 @@
           <syllabic>single</syllabic>
           <text>en.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>es.</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 27 =========================-->
     <measure implicit="no" number="27">
@@ -1360,6 +1767,14 @@
           <syllabic>begin</syllabic>
           <text>Gen</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>Feu</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Pris</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1376,6 +1791,14 @@
           <syllabic>end</syllabic>
           <text>tle</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>nos</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>on</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1387,6 +1810,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>par</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>pre</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ers</text>
         </lyric>
       </note>
       <note>
@@ -1415,10 +1846,23 @@
           <syllabic>single</syllabic>
           <text>dise,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ners,</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thine</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 29 =========================-->
     <measure implicit="no" number="29">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1434,6 +1878,14 @@
           <syllabic>single</syllabic>
           <text>Peace</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>dol</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Keep</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1446,6 +1898,14 @@
           <syllabic>single</syllabic>
           <text>is</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ca</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>us,</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1457,6 +1917,14 @@
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
           <text>pau</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ma</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ho</text>
         </lyric>
       </note>
       <note>
@@ -1474,11 +1942,25 @@
           <syllabic>single</syllabic>
           <text>thee</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>re</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 30 =========================-->
     <measure implicit="no" number="30">
       <print new-system="yes" />
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -1494,6 +1976,14 @@
           <syllabic>begin</syllabic>
           <text>ev</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>nos</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>moth</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1503,14 +1993,27 @@
         <duration>10080</duration>
         <type>quarter</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>da.</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>single</syllabic>
+          <text>er,</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>tra,</text>
+        </lyric>
+        <lyric name="4" number="4">
           <syllabic>end</syllabic>
           <text>er,</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 31 =========================-->
     <measure implicit="no" number="31">
@@ -1529,6 +2032,10 @@
           <syllabic>begin</syllabic>
           <text>Ref</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>'Neath</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1542,8 +2049,16 @@
           <text>ra</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>uge</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
       <note>
@@ -1561,6 +2076,14 @@
           <syllabic>single</syllabic>
           <text>of</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>d'a</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>vault</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1576,6 +2099,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>the</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>quest</text>
         </lyric>
       </note>
     </measure>
@@ -1596,10 +2123,23 @@
           <syllabic>single</syllabic>
           <text>blest</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>cel</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heav'n.</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 33 =========================-->
     <measure implicit="no" number="33">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1614,6 +2154,10 @@
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>Call</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Safe</text>
         </lyric>
       </note>
       <note>
@@ -1631,6 +2175,14 @@
           <syllabic>middle</syllabic>
           <text>ing</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>with</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1647,6 +2199,10 @@
           <syllabic>end</syllabic>
           <text>to</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>in</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1656,13 +2212,31 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>ma</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>vos</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thy</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 34 =========================-->
     <measure implicit="no" number="34">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -1674,10 +2248,31 @@
           <syllabic>single</syllabic>
           <text>spir</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>tra</text>
+          <elision> </elision>
+          <syllabic>begin</syllabic>
+          <text>om</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>shad</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 35 =========================-->
     <measure implicit="no" number="35">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" justify="right">D.C.</words>
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1689,6 +2284,14 @@
           <syllabic>single</syllabic>
           <text>it.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>bra.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ow.</text>
+        </lyric>
       </note>
       <barline location="right">
         <bar-style>light-light</bar-style>
@@ -1696,7 +2299,7 @@
     </measure>
   </part>
   <!--=========================== Part 2 ===========================-->
-  <part id="P0854856175f74752b7adbf201bbb51a9">
+  <part id="P8ca0e467a3018a91f9c0348e3510c2e8">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <print>
@@ -1793,6 +2396,11 @@
       <attributes>
         <staff-details print-object="yes" />
       </attributes>
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">mp espressivo</words>
+        </direction-type>
+      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics default-x="-36" default-y="-80">
@@ -1816,6 +2424,14 @@
           <syllabic>single</syllabic>
           <text>Vir</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>La</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>High</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1831,6 +2447,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>gin</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>boi</text>
         </lyric>
       </note>
       <note>
@@ -1851,6 +2471,14 @@
           <syllabic>single</syllabic>
           <text>moth</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ra</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>bove</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1866,6 +2494,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>er</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>flo</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
     </measure>
@@ -1886,10 +2522,23 @@
           <syllabic>single</syllabic>
           <text>kind.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>tant</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>roofs</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 13 =========================-->
     <measure implicit="no" number="13">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -1905,6 +2554,10 @@
           <syllabic>single</syllabic>
           <text>Hold</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Rise</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1916,6 +2569,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
       <note>
@@ -1933,6 +2590,14 @@
           <syllabic>single</syllabic>
           <text>cap</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>les</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>mists</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -1949,10 +2614,28 @@
           <syllabic>single</syllabic>
           <text>tive</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ca</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>to</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 14 =========================-->
     <measure implicit="no" number="14">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>D</step>
@@ -1963,6 +2646,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>ev</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>re</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heay</text>
         </lyric>
       </note>
       <note>
@@ -1980,7 +2671,16 @@
           <syllabic>single</syllabic>
           <text>er:</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>en,</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 15 =========================-->
     <measure implicit="no" number="15">
@@ -1999,6 +2699,10 @@
           <syllabic>single</syllabic>
           <text>Keep</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Like</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2014,6 +2718,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us.</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>prec</text>
         </lyric>
       </note>
       <note>
@@ -2031,6 +2739,14 @@
           <syllabic>single</syllabic>
           <text>full</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>fer</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>fer</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2047,6 +2763,14 @@
           <syllabic>begin</syllabic>
           <text>of</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>VO</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>ven</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 16 =========================-->
@@ -2062,10 +2786,23 @@
           <syllabic>end</syllabic>
           <text>joy.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>ros.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>prayer</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 17 =========================-->
     <measure implicit="no" number="17">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -2080,6 +2817,17 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>In</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>que</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
+          <text>ens</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Form</text>
         </lyric>
       </note>
       <note>
@@ -2097,6 +2845,14 @@
           <syllabic>single</syllabic>
           <text>thy</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>por</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2112,6 +2868,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>ho</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>earth</text>
         </lyric>
       </note>
       <note>
@@ -2129,7 +2893,16 @@
           <syllabic>single</syllabic>
           <text>ly</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>as</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18">
@@ -2140,6 +2913,18 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
+        <lyric name="2" number="2">
+          <syllabic>begin</syllabic>
+          <text>pres</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ter</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>cen</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2156,8 +2941,16 @@
           <text>ia.</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>end</syllabic>
+          <text>ence.</text>
+        </lyric>
+        <lyric name="3" number="3">
           <syllabic>single</syllabic>
-          <text>pres ence.</text>
+          <text>ra.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ing.</text>
         </lyric>
       </note>
     </measure>
@@ -2178,6 +2971,14 @@
           <syllabic>single</syllabic>
           <text>With</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>Us</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Per</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2194,6 +2995,14 @@
           <syllabic>single</syllabic>
           <text>us</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>vol</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>fumes</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2202,6 +3011,14 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>.ten</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>from</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2215,6 +3032,14 @@
           <text>tres</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>single</syllabic>
+          <text>the</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>per</text>
+        </lyric>
+        <lyric name="4" number="4">
           <syllabic>single</syllabic>
           <text>the</text>
         </lyric>
@@ -2237,10 +3062,23 @@
           <syllabic>single</syllabic>
           <text>path,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>fums</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heights</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 21 =========================-->
     <measure implicit="no" number="21">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>G</step>
@@ -2251,6 +3089,14 @@
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>Lead</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Float</text>
         </lyric>
       </note>
       <note>
@@ -2265,6 +3111,10 @@
           <text>ro</text>
         </lyric>
         <lyric name="2" number="2">
+          <syllabic>end</syllabic>
+          <text>ing</text>
+        </lyric>
+        <lyric name="4" number="4">
           <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
@@ -2286,6 +3136,14 @@
           <syllabic>single</syllabic>
           <text>sn</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ser</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>all</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2303,7 +3161,16 @@
           <syllabic>single</syllabic>
           <text>all</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ra</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 22 =========================-->
     <measure implicit="no" number="22">
@@ -2326,6 +3193,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>glo</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>la</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>round</text>
         </lyric>
       </note>
       <note>
@@ -2355,10 +3230,23 @@
           <syllabic>single</syllabic>
           <text>rious</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>da</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thee.</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 23 =========================-->
     <measure implicit="no" number="23">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">f poco rit.</words>
+        </direction-type>
+      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics default-x="-36" default-y="-80">
@@ -2382,6 +3270,10 @@
           <syllabic>single</syllabic>
           <text>On</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>As</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2397,6 +3289,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>our</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
       <note>
@@ -2415,6 +3315,14 @@
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>way</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>nit.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>winds</text>
         </lyric>
       </note>
       <note>
@@ -2439,8 +3347,16 @@
           <text>del</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>with</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>el</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>at</text>
         </lyric>
       </note>
     </measure>
@@ -2461,10 +3377,23 @@
           <syllabic>single</syllabic>
           <text>song:</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>vent</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>night</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 25 =========================-->
     <measure implicit="no" number="25">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -2480,6 +3409,10 @@
           <syllabic>single</syllabic>
           <text>Help</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Ev</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2489,12 +3422,20 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
+          <syllabic>single</syllabic>
           <text>bem</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>mo</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>er</text>
         </lyric>
       </note>
       <note>
@@ -2509,6 +3450,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>rise</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ros</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>sing</text>
         </lyric>
       </note>
       <note>
@@ -2527,10 +3476,28 @@
           <syllabic>single</syllabic>
           <text>to</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>us</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thy</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 26 =========================-->
     <measure implicit="no" number="26">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -2541,6 +3508,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>heav</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>can</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>prais</text>
         </lyric>
       </note>
       <note>
@@ -2563,7 +3538,20 @@
           <syllabic>single</syllabic>
           <text>en.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>es..</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 27 =========================-->
     <measure implicit="no" number="27">
@@ -2582,6 +3570,14 @@
           <syllabic>begin</syllabic>
           <text>Gen</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>Feu</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>Pris</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2598,6 +3594,14 @@
           <syllabic>end</syllabic>
           <text>tle</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>nos</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>middle</syllabic>
+          <text>on</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2606,6 +3610,14 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>pre</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ers</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2617,6 +3629,10 @@
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
           <text>mo</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>of</text>
         </lyric>
       </note>
     </measure>
@@ -2637,10 +3653,23 @@
           <syllabic>single</syllabic>
           <text>dise,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>ners,</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thine</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 29 =========================-->
     <measure implicit="no" number="29">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>C</step>
@@ -2652,6 +3681,14 @@
           <syllabic>single</syllabic>
           <text>Peace</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>jop</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Keep</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2660,6 +3697,14 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ca</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>us.</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2675,6 +3720,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>in</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ma</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ho</text>
         </lyric>
       </note>
       <note>
@@ -2692,10 +3745,24 @@
           <syllabic>single</syllabic>
           <text>thee</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>re</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 30 =========================-->
     <measure implicit="no" number="30">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>D</step>
@@ -2710,6 +3777,14 @@
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>ev</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>nos</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>moth</text>
         </lyric>
       </note>
       <note>
@@ -2727,7 +3802,20 @@
           <syllabic>end</syllabic>
           <text>er,</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>tra,</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>er,</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 31 =========================-->
     <measure implicit="no" number="31">
@@ -2746,6 +3834,10 @@
           <syllabic>single</syllabic>
           <text>Ref</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>"Neath</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2761,6 +3853,14 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>uge</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>ta</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>the</text>
         </lyric>
       </note>
       <note>
@@ -2780,6 +3880,14 @@
           <syllabic>single</syllabic>
           <text>of</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>begin</syllabic>
+          <text>1sonb</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>vault</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2791,6 +3899,14 @@
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
           <text>su</text>
+        </lyric>
+        <lyric name="3" number="3">
+          <syllabic>end</syllabic>
+          <text>B,</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>of</text>
         </lyric>
       </note>
     </measure>
@@ -2811,10 +3927,23 @@
           <syllabic>single</syllabic>
           <text>blest</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>cel</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>heav'n,</text>
+        </lyric>
       </note>
     </measure>
     <!--========================= Measure 33 =========================-->
     <measure implicit="no" number="33">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -2829,6 +3958,10 @@
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>Call</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>Safe</text>
         </lyric>
       </note>
       <note>
@@ -2848,6 +3981,14 @@
           <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>de</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>begin</syllabic>
+          <text>with</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2863,6 +4004,10 @@
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>to</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>end</syllabic>
+          <text>in</text>
         </lyric>
       </note>
       <note>
@@ -2880,10 +4025,24 @@
           <syllabic>single</syllabic>
           <text>my</text>
         </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>thy</text>
+        </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 34 =========================-->
     <measure implicit="no" number="34">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>C</step>
@@ -2899,6 +4058,17 @@
           <syllabic>single</syllabic>
           <text>spir</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>tra</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
+          <text>om</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>shad</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -2908,9 +4078,19 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 35 =========================-->
     <measure implicit="no" number="35">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" justify="right">D.C.</words>
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -2922,6 +4102,14 @@
           <syllabic>single</syllabic>
           <text>it.</text>
         </lyric>
+        <lyric name="3" number="3">
+          <syllabic>single</syllabic>
+          <text>bra.</text>
+        </lyric>
+        <lyric name="4" number="4">
+          <syllabic>single</syllabic>
+          <text>ow.</text>
+        </lyric>
       </note>
       <barline location="right">
         <bar-style>light-light</bar-style>
@@ -2929,7 +4117,7 @@
     </measure>
   </part>
   <!--=========================== Part 3 ===========================-->
-  <part id="P2483c6e4f70cfb16ca4fc84ce6f446d6">
+  <part id="P6abe21e5868d050a28aadd90007c987f">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -4851,7 +6039,7 @@
     </measure>
   </part>
   <!--=========================== Part 4 ===========================-->
-  <part id="P683c660849551b0d3b374d7320572b13">
+  <part id="P0d5d6e06b1ed5f00c75cdfbf7a1697c0">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
