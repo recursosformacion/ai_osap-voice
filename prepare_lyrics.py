@@ -78,8 +78,8 @@ def prepare(data: dict[str, Any],
             open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
                          "event_indices": [], "measure_numbers": []}
         elif component_syllabic in ("middle", "end") and open_word is None:
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [],
-                         "measure_numbers": []}
+            open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
+                         "event_indices": [], "measure_numbers": []}
             warnings.append(
                 f"Event {event_index} begins with syllabic={component_syllabic!r}; "
                 "an implicit word start was created."
