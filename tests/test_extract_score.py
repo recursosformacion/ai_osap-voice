@@ -99,7 +99,7 @@ class ExtractScoreTests(unittest.TestCase):
         with patch.object(extract_score.converter, "parse", return_value=score):
             result = extract_score.extract(
                 Path("synthetic.musicxml"), part_choice="1", bpm=90,
-                language="ca", lyrics_audit=audit,
+                lyrics_audit=audit,
             )
         first_note = next(item for item in result["events"] if item["midi"] == 60)
         self.assertEqual(first_note["lyrics_audit"]["alignment_mode"], "fallback")
