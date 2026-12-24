@@ -129,7 +129,7 @@ def build_score(
                 )
             word_starts[first_event] = word_text
             word_group_count += 1
-            for event_index in event_indices[1:
+            for event_index in event_indices[1:]:
                 if event_index in word_starts:
                     raise ValueError(
                         f"Two lexical words share event {event_index}; "
