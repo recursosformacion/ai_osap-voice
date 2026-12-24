@@ -262,6 +262,8 @@ def main() -> None:
     parser.add_argument("--bpm", type=float, help="override tempo; meter is read from score")
     parser.add_argument("--from-measure", type=int)
     parser.add_argument("--measures", type=int)
+    parser.add_argument("--lyrics-audit", type=Path,
+                        help="optional lyrics_audit JSON returned by osap-omr")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
