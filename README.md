@@ -26,7 +26,7 @@ Además, cuando una partitura tenga varias líneas vocales, la aplicación permi
 
 El usuario **no selecciona el compás**. Se lee de MusicXML y se conserva automáticamente. Así evitamos que un dato musical de la propia partitura pueda introducirse mal o desincronizar el resultado.
 
-La partitura puede contener textos alternativos en varios idiomas. En esta canción el usuario elige **catalán o inglés**; cada idioma se asocia al número de letra correspondiente en `score_profiles.json`. La aplicación no debe pedir al usuario que conozca los números internos de letra de MusicXML. Si otro archivo no tiene un perfil lingüístico, se configurará su correspondencia una sola vez o se indicará el número de letra explícitamente.
+La partitura puede contener varios textos alternativos. En esta canción hay cuatro variantes: catalán (números MusicXML 1 y 3) e inglés (2 y 4). La interfaz debe ofrecer idioma y variante/estrofa, no obligar al usuario a conocer los números internos de MusicXML. El perfil registra todos los números disponibles; si no se selecciona una variante, el idioma utiliza la primera como predeterminada.
 
 ## Requisitos
 
@@ -58,7 +58,13 @@ Extraer la segunda voz y solo ocho compases desde el primero:
 python extract_score.py "12 canço de la verge.musicxml" --part 2 --language en --bpm 90 --from-measure 11 --measures 8 --out build/voz2-en.json
 ```
 
-También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`, pero la interfaz debe presentar idiomas (Català / English), no números.
+Para extraer la segunda variante catalana, por ejemplo, se indica el idioma y el número de letra:
+
+```powershell
+python extract_score.py "12 canço de la verge.musicxml" --part 1 --language ca --lyric-number 3 --bpm 90 --out build/voz1-ca-estrofa2.json
+```
+
+La segunda variante inglesa corresponde al número 4. También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`; la interfaz debe presentar idioma y estrofa, no números internos.
 
 Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, se puede indicar `--bpm` para fijar un tempo constante de ensayo. Sin esa sustitución, el extractor avisa y no simplifica silenciosamente los cambios. Por ahora también rechaza cambios de compás, porque el motor debe recibir una métrica inequívoca.
 
