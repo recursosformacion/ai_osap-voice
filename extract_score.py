@@ -152,7 +152,7 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
     selected_numbers, clip_start, clip_end = _measure_selection(
         part, first_measure, measure_count
     )
-    raw_lyrics = read_part_lyrics(path, part_number, lyric_number)
+    raw_lyrics = read_part_lyrics(path, part_number, lyric_number) if path.exists() else {}
     measure_starts = {}
     for measure_obj in part.getElementsByClass(stream.Measure):
         try:
