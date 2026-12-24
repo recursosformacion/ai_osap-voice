@@ -76,10 +76,12 @@ def prepare(data: dict[str, Any],
         elif component_syllabic == "begin":
             close_word(incomplete=open_word is not None)
             open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
-                         "event_indices": [], "measure_numbers": []}
+                         "event_indices": [], "measure_numbers": [],
+                         "incomplete_start": False}
         elif component_syllabic in ("middle", "end") and open_word is None:
             open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
-                         "event_indices": [], "measure_numbers": []}
+                         "event_indices": [], "measure_numbers": [],
+                         "incomplete_start": True}
             warnings.append(
                 f"Event {event_index} begins with syllabic={component_syllabic!r}; "
                 "an implicit word start was created."
@@ -121,7 +123,7 @@ def prepare(data: dict[str, Any],
             })
 
         if component_syllabic == "end":
-            close_word()
+            close_word(incomplete=bool(open_word and open_word.get("incomplete_start")))
 
     for event_index, event in enumerate(events):
         text = event.get("text")
