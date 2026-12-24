@@ -14,6 +14,7 @@ class G2PCorpusTests(unittest.TestCase):
                 "id": "w0001", "text": "cantada",
                 "syllable_ids": ["s00001", "s00002"],
                 "event_indices": [3, 4], "measure_numbers": [2, 3],
+                "segmentation_source": "musicxml_syllabic",
             }],
             "syllables": [
                 {"id": "s00001", "text": "can", "components": ["can"],
@@ -31,6 +32,8 @@ class G2PCorpusTests(unittest.TestCase):
         self.assertIsNone(record["candidate_ipa"])
         self.assertEqual(record["review_status"], "pending")
         self.assertEqual(record["alignment_status"], "pending")
+        self.assertEqual(record["segmentation_source"], "musicxml_syllabic")
+        self.assertFalse(record["lexical_review_required"])
 
     def test_preserves_multiple_occurrences_instead_of_deduplicating_context(self):
         doc = {
