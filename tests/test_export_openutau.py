@@ -143,8 +143,8 @@ class ExportOpenUtauTests(unittest.TestCase):
     def test_explicit_elision_experiment_is_marked_in_report(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
-            {"text": "tre", "syllabic": "end"},
-            {"text": "al", "syllabic": "begin"},
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "al", "syllabic": "begin", "separator_before": "elision"},
         ]
         score, report = build_score(
             extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",
