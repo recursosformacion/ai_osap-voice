@@ -1,5 +1,5 @@
 import unittest
-from evaluate_g2p_ca import evaluate
+from evaluate_g2p_ca import evaluate, evaluate_lexical_units
 
 
 class EvaluationTests(unittest.TestCase):
@@ -18,6 +18,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(report["records"]), 2)
         self.assertEqual(report["records"][0]["candidate_ipa"], "ʎum")
         self.assertEqual(report["records"][0]["review_status"], "pending")
+        self.assertEqual(report["evaluation_unit"], "score_token")
         self.assertNotIn("candidate_ipa", corpus["records"][0])
 
     def test_errors_remain_pending(self):
@@ -26,3 +27,41 @@ class EvaluationTests(unittest.TestCase):
         report = evaluate({"records": [{"id": "1", "language": "ca", "text": "x"}]}, fail, "test")
         self.assertEqual(report["records"][0]["error"], "unknown")
         self.assertIsNone(report["records"][0]["candidate_ipa"])
+
+    def test_lexical_evaluation_uses_reviewed_spelling_and_keeps_syllables(self):
+        corpus = {"records": [{
+            "id": "g2p-00001", "language": "ca", "text": "Ver",
+            "source": "score.musicxml", "part": "Voz 1",
+            "syllables": [{
+                "text": "Ver", "components": ["Ver"], "manual_ipa": None,
+                "measure": 1, "event_index": 0,
+            }],
+        }, {
+            "id": "g2p-00002", "language": "ca", "text": "ge",
+            "source": "score.musicxml", "part": "Voz 1",
+            "syllables": [{
+                "text": "ge", "components": ["ge"], "manual_ipa": None,
+                "measure": 1, "event_index": 1,
+            }],
+        }]}
+        calls = []
+        def transcribe(word):
+            calls.append(word)
+            return "ˈvɛɾʒə"
+        report = evaluate_lexical_units(
+            corpus, [{"text": "Verge", "record_ids": ["g2p-00001", "g2p-00002"]}],
+            transcribe, "test",
+        )
+        self.assertEqual(calls, ["Verge"])
+        self.assertEqual(report["evaluation_unit"], "reviewed_lexical_word")
+        record = report["records"][0]
+        self.assertEqual(record["text"], "Verge")
+        self.assertEqual(record["record_ids"], ["g2p-00001", "g2p-00002"])
+        self.assertEqual(record["candidate_ipa"], "ˈvɛɾʒə")
+        self.assertEqual([s["text"] for s in record["syllables"]], ["Ver", "ge"])
+        self.assertEqual(record["alignment_status"], "pending")
+        self.assertEqual(record["review_status"], "pending")
+
+
+if __name__ == "__main__":
+    unittest.main()
