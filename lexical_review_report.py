@@ -43,6 +43,8 @@ def build_review_report(corpus):
                 "measure_numbers": list(record.get("measure_numbers", [])),
                 "event_indices": list(record.get("event_indices", [])),
                 "segmentation_source": source,
+                "complete": record.get("complete"),
+                "review_priority": "high" if source == "musicxml_syllabic_incomplete" else "normal",
                 "syllables": syllables,
                 "context_before": ({
                     "record_id": previous.get("id"),
