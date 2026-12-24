@@ -52,6 +52,37 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertEqual(syllable["components"], ["tre", "al"])
         self.assertEqual(result["words"][0]["text"], "tre‿al")
 
+    def test_elision_fragments_remain_one_musical_syllable_and_keep_audit(self):
+        source_event = event("tre‿es", "end", measure=5)
+        source_event["is_elision"] = True
+        source_event["lyric_fragments"] = [
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "es", "syllabic": "begin", "separator_before": "elision"},
+        ]
+        source_event["lyrics_audit"] = {
+            "alignment_mode": "fallback",
+            "incidences": [{
+                "kind": "fallback_non_synalepha_merge",
+                "uncertainty": "high",
+                "text": "tre es",
+                "detail": "synthetic test",
+            }],
+        }
+        result = prepare(self.source([source_event]))
+        self.assertEqual(len(result["syllables"]), 1)
+        syllable = result["syllables"][0]
+        self.assertEqual(syllable["components"], ["tre", "es"])
+        self.assertEqual(syllable["component_syllabic"], ["end", "begin"])
+        self.assertTrue(syllable["is_elision"])
+        self.assertEqual(syllable["recognition"]["status"], "doubtful")
+        self.assertEqual(syllable["recognition"]["alignment_mode"], "fallback")
+
+    def test_plain_space_does_not_create_an_elision(self):
+        result = prepare(self.source([event("foo bar,", "single")]))
+        syllable = result["syllables"][0]
+        self.assertFalse(syllable["is_elision"])
+        self.assertEqual(syllable["components"], ["foo bar,"])
+
     def test_attaches_ties_and_melisma_to_previous_syllable(self):
         result = prepare(self.source([
             event("la", "single", midi=60, start=0, duration=1, tie="start"),
