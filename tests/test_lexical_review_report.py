@@ -1,0 +1,44 @@
+import unittest
+
+from lexical_review_report import build_review_report
+
+
+class LexicalReviewReportTests(unittest.TestCase):
+    def test_adds_context_only_within_same_stream_and_never_guesses_words(self):
+        corpus = {"records": [
+            {"id": "a", "language": "ca", "part": "Voz 1", "source": "score",
+             "text": "Ver", "measure_numbers": [1], "event_indices": [0],
+             "segmentation_source": "musicxml_single_unverified",
+             "syllables": [{"text": "Ver", "components": ["Ver"]}]},
+            {"id": "b", "language": "ca", "part": "Voz 1", "source": "score",
+             "text": "ge", "measure_numbers": [1], "event_indices": [1],
+             "segmentation_source": "musicxml_single_unverified",
+             "syllables": [{"text": "ge", "components": ["ge"]}]},
+            {"id": "c", "language": "ca", "part": "Voz 2", "source": "score",
+             "text": "al", "measure_numbers": [11], "event_indices": [0],
+             "segmentation_source": "musicxml_single_unverified",
+             "syllables": [{"text": "al", "components": ["al"]}]},
+        ]}
+        result = build_review_report(corpus)
+        first, second, third = result["records"]
+        self.assertEqual(first["context_after"]["record_id"], "b")
+        self.assertIsNone(first["context_before"])
+        self.assertIsNone(third["context_before"])
+        self.assertIsNone(first["reviewed_lexical_text"])
+        self.assertIn("word_boundary_not_confirmed", first["review_flags"])
+
+    def test_flags_elision_components_without_splitting_them(self):
+        corpus = {"records": [{
+            "id": "x", "language": "ca", "part": "Voz 1", "source": "score",
+            "text": "que‿ens", "segmentation_source": "musicxml_single_unverified",
+            "syllables": [{"text": "que‿ens", "components": ["que", "ens"],
+                           "is_elision": True}],
+        }]}
+        item = build_review_report(corpus)["records"][0]
+        self.assertEqual(item["syllables"][0]["components"], ["que", "ens"])
+        self.assertIn("contains_elision_components", item["review_flags"])
+        self.assertIn("one_musical_syllable_has_multiple_components", item["review_flags"])
+
+
+if __name__ == "__main__":
+    unittest.main()
