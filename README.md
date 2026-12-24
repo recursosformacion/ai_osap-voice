@@ -82,7 +82,7 @@ Las pruebas cubren el extractor, la integración con la partitura real y el nuev
 
 ## Partitura de prueba incluida
 
-`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Las voces contienen dos variantes de texto: catalán (número de letra 1) e inglés (número de letra 2). La letra de Voz 1 empieza desde el comienzo de la obra; la de Voz 2 entra en el compás 11. Por eso, para probar ocho compases de Voz 2 hay que seleccionar los compases 11–18, no 1–8. El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
+`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Cada voz contiene cuatro números de letra: catalán (1 y 3) e inglés (2 y 4). La letra de Voz 1 empieza desde el comienzo de la obra; la de Voz 2 entra en el compás 11. Por eso, para probar ocho compases de Voz 2 hay que seleccionar los compases 11–18, no 1–8. El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
 
 ## Preparación de letra y sílabas
 
