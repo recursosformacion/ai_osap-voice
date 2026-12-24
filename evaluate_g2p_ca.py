@@ -12,17 +12,21 @@ def evaluate(corpus, transcribe, provider):
         if record.get("language") != "ca":
             continue
         word = record["text"]
-        if word not in cache:
+        parts = [p.strip(".,;:!?") for p in word.split("‿")]
+        parts = [p for p in parts if p]
+        normalized = "‿".join(parts)
+        if normalized not in cache:
             try:
-                ipa = transcribe(word)
-                cache[word] = (ipa or None, None if ipa else "empty output")
+                ipa = "‿".join(transcribe(p) for p in parts) if parts else ""
+                cache[normalized] = (ipa or None, None if ipa else "empty output")
             except Exception as exc:
-                cache[word] = (None, str(exc))
-        ipa, error = cache[word]
+                cache[normalized] = (None, str(exc))
+        ipa, error = cache[normalized]
         records.append({
             "id": record["id"], "text": word, "part": record.get("part"),
             "measure_numbers": record.get("measure_numbers", []),
-            "candidate_ipa": ipa, "error": error,
+            "candidate_ipa": ipa, "error": error, "normalized_text": normalized,
+            "input_unit": "score_token", "lexical_review_required": True,
             "review_status": "pending", "alignment_status": "pending",
         })
     return {"schema_version": 1, "provider": provider, "language": "ca",
