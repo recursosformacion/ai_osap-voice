@@ -177,6 +177,16 @@ El informe independiente contiene las ocurrencias catalanas, el IPA candidato, e
 GitHub Actions ejecuta esta prueba con la partitura real y publica el informe como artefacto `epitran-catalan-review`. La prueba verifica que hay candidatos, no su calidad lingüística. La versión instalada en CI se registra en el informe; aún no se fija como dependencia de producción.
 
 
+### Cola de revisión léxica contextual
+
+Para facilitar la revisión sin inventar uniones de sílabas, se puede generar una cola neutral con el texto de cada registro, su localización musical y los registros anterior y posterior de la misma parte/idioma:
+
+```powershell
+python lexical_review_report.py build/g2p/g2p-review.json --out build/g2p/lexical-review-queue.json
+```
+
+La cola marca los límites `single` no confirmados, los grupos MusicXML interrumpidos y las sílabas con componentes de elisión. No propone palabras, no une registros y no separa automáticamente una elisión: deja `reviewed_lexical_text` vacío hasta que se contraste con la edición fuente. Así se puede revisar la letra con contexto antes de crear `lexical-groups.json` y evaluar palabras completas.
+
 ### Evaluación sobre palabras revisadas
 
 La evaluación anterior de Epitran sobre los registros originales sigue disponible, pero cada registro se considera un token de partitura y exige revisión léxica. Para no transcribir sílabas sueltas como si fueran palabras, se puede proporcionar un archivo JSON con agrupaciones explícitas. Cada grupo indica la palabra confirmada y los IDs consecutivos de los registros que la forman:
