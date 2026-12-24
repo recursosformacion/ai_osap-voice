@@ -161,3 +161,17 @@ python generate_g2p_corpus.py
 ```
 
 El resultado se escribe en `build/g2p/`: cuatro extracciones, cuatro preparaciones de letra y `g2p-review.json`. Se puede cambiar el directorio con `--out`. Los compases e idiomas están configurados para la partitura de ejemplo; no es un selector genérico de partituras. No se genera audio ni se ejecuta todavía un motor G2P.
+
+## Primera evaluación G2P: catalán con Epitran
+
+Prueba experimental, no dependencia de producción. Tras generar el corpus:
+
+```powershell
+python -m pip install epitran
+python generate_g2p_corpus.py
+python evaluate_g2p_ca.py build/g2p/g2p-review.json --out build/g2p/epitran-ca.json
+```
+
+El informe independiente contiene las ocurrencias catalanas, el IPA candidato, el proveedor y versión, y los errores si los hubiera. No modifica el corpus ni aprueba pronunciaciones. La transcripción de una palabra aislada no resuelve el contexto, el dialecto ni la alineación con las sílabas musicales. La revisión sigue pendiente.
+
+GitHub Actions ejecuta esta prueba con la partitura real y publica el informe como artefacto `epitran-catalan-review`. La prueba verifica que hay candidatos, no su calidad lingüística. La versión instalada en CI se registra en el informe; aún no se fija como dependencia de producción.
