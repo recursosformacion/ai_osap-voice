@@ -72,7 +72,7 @@ Con las dependencias instaladas, ejecutar:
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren el extractor, la integración con la partitura real y el nuevo módulo de letra: agrupación de sílabas, sinalefa, ligaduras, melismas, excepciones IPA y validación de idioma. La ejecución efectiva de estas pruebas aún debe confirmarse en un entorno con las dependencias instaladas.
+Las pruebas cubren el extractor, la integración con la partitura real y el nuevo módulo de letra: agrupación de sílabas, sinalefa, ligaduras, melismas, excepciones IPA y validación de idioma. GitHub Actions ejecuta estas pruebas en Python 3.11 con las dependencias del proyecto; la comprobación de cada cambio queda registrada en el flujo de CI.
 
 ## Partitura de prueba incluida
 
