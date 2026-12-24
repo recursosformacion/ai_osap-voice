@@ -80,6 +80,31 @@ class ExtractScoreTests(unittest.TestCase):
                     lyric_number=2,
                 )
 
+    def test_attaches_matching_measure_from_external_omr_audit(self):
+        score = self.make_score()
+        audit = {"summary": {"lyrics_audit": {
+            "totals": {"high_uncertainty_count": 1},
+            "by_part": [{
+                "part_index": 1,
+                "part_name": "Voz 1",
+                "measures": [{
+                    "measure": 1, "verse": 1, "alignment_mode": "fallback",
+                    "incidences": [{
+                        "kind": "fallback_non_synalepha_merge",
+                        "uncertainty": "high", "text": "a e", "detail": "test",
+                    }],
+                }],
+            }],
+        }}}
+        with patch.object(extract_score.converter, "parse", return_value=score):
+            result = extract_score.extract(
+                Path("synthetic.musicxml"), part_choice="1", bpm=90,
+                language="ca", lyrics_audit=audit,
+            )
+        first_note = next(item for item in result["events"] if item["midi"] == 60)
+        self.assertEqual(first_note["lyrics_audit"]["alignment_mode"], "fallback")
+        self.assertEqual(result["lyrics_audit"]["totals"]["high_uncertainty_count"], 1)
+
     def test_rejects_non_positive_tempo(self):
         score = self.make_score()
         with patch.object(extract_score.converter, "parse", return_value=score):
