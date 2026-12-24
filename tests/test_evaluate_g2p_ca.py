@@ -5,7 +5,12 @@ from evaluate_g2p_ca import evaluate, evaluate_lexical_units
 class EvaluationTests(unittest.TestCase):
     def test_separate_report_and_repeated_words(self):
         corpus = {"records": [
-            {"id": "1", "language": "ca", "text": "llum"},
+            {"id": "1", "language": "ca", "text": "llum", "lyric_number": 3,
+             "measure_numbers": [2], "syllables": [{
+                 "text": "al", "musical_syllable_text": "tre‿al",
+                 "is_elision": True, "component_index": 1,
+                 "component_count": 2, "measure": 2, "event_index": 4,
+             }]},
             {"id": "2", "language": "ca", "text": "llum"},
             {"id": "3", "language": "en", "text": "light"},
         ]}
@@ -18,6 +23,11 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(report["records"]), 2)
         self.assertEqual(report["records"][0]["candidate_ipa"], "ʎum")
         self.assertEqual(report["records"][0]["review_status"], "pending")
+        self.assertEqual(report["records"][0]["lyric_number"], 3)
+        self.assertEqual(report["records"][0]["syllables"][0]["text"], "al")
+        self.assertEqual(
+            report["records"][0]["syllables"][0]["musical_syllable_text"], "tre‿al"
+        )
         self.assertEqual(report["evaluation_unit"], "score_token")
         self.assertNotIn("candidate_ipa", corpus["records"][0])
 

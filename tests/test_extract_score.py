@@ -2,6 +2,7 @@
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 from music21 import meter, note, stream
 
@@ -9,6 +10,36 @@ import extract_score
 
 
 class ExtractScoreTests(unittest.TestCase):
+    def test_explicit_lyric_number_keeps_language_for_preparation(self):
+        profile = {
+            "default_language": "ca", "default_lyric_number": 1,
+            "languages": {
+                "ca": {"lyric_number": 1},
+                "en": {"lyric_number": 2},
+            },
+            "available_lyric_numbers": {"ca": [1, 3], "en": [2, 4]},
+        }
+        args = SimpleNamespace(lyric_number=3, verse=None, language="ca")
+        self.assertEqual(extract_score.resolve_lyric_selection(args, profile), (3, "ca"))
+
+    def test_language_default_selects_primary_text(self):
+        profile = {
+            "default_language": "ca", "default_lyric_number": 1,
+            "languages": {"ca": {"lyric_number": 1}},
+            "available_lyric_numbers": {"ca": [1, 3]},
+        }
+        args = SimpleNamespace(lyric_number=None, verse=None, language="ca")
+        self.assertEqual(extract_score.resolve_lyric_selection(args, profile), (1, "ca"))
+
+    def test_rejects_lyric_number_registered_for_another_language(self):
+        profile = {
+            "languages": {"ca": {"lyric_number": 1}},
+            "available_lyric_numbers": {"ca": [1, 3]},
+        }
+        args = SimpleNamespace(lyric_number=4, verse=None, language="ca")
+        with self.assertRaisesRegex(ValueError, "not registered"):
+            extract_score.resolve_lyric_selection(args, profile)
+
     def make_score(self):
         score = stream.Score()
         part = stream.Part()

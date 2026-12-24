@@ -43,6 +43,7 @@ def prepare(data: dict[str, Any],
             "id": f"w{len(words) + 1:04d}",
             "text": "".join(open_word["parts"]),
             "syllable_ids": list(open_word["syllable_ids"]),
+            "syllable_components": list(open_word["syllable_components"]),
             "event_indices": list(open_word["event_indices"]),
             "measure_numbers": measures,
             "complete": not incomplete,
@@ -57,7 +58,11 @@ def prepare(data: dict[str, Any],
 
     def append_lexical_component(component_text: str, component_syllabic: str,
                                   event_index: int, syllable_id: str,
-                                  measure_number: int | None) -> None:
+                                  measure_number: int | None,
+                                  musical_syllable_text: str,
+                                  is_elision: bool,
+                                  component_index: int,
+                                  component_count: int) -> None:
         nonlocal open_word
         if component_syllabic not in ("single", "begin", "middle", "end"):
             warnings.append(
@@ -70,11 +75,13 @@ def prepare(data: dict[str, Any],
             close_word(incomplete=open_word is not None)
         elif component_syllabic == "begin":
             close_word(incomplete=open_word is not None)
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [],
-                         "measure_numbers": []}
+            open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
+                         "event_indices": [], "measure_numbers": [],
+                         "incomplete_start": False}
         elif component_syllabic in ("middle", "end") and open_word is None:
-            open_word = {"parts": [], "syllable_ids": [], "event_indices": [],
-                         "measure_numbers": []}
+            open_word = {"parts": [], "syllable_ids": [], "syllable_components": [],
+                         "event_indices": [], "measure_numbers": [],
+                         "incomplete_start": True}
             warnings.append(
                 f"Event {event_index} begins with syllabic={component_syllabic!r}; "
                 "an implicit word start was created."
@@ -84,6 +91,14 @@ def prepare(data: dict[str, Any],
             open_word["parts"].append(component_text)
             if syllable_id not in open_word["syllable_ids"]:
                 open_word["syllable_ids"].append(syllable_id)
+            open_word["syllable_components"].append({
+                "syllable_id": syllable_id, "text": component_text,
+                "syllabic": component_syllabic,
+                "musical_syllable_text": musical_syllable_text,
+                "is_elision": is_elision, "component_index": component_index,
+                "component_count": component_count,
+                "event_index": event_index, "measure": measure_number,
+            })
             if event_index not in open_word["event_indices"]:
                 open_word["event_indices"].append(event_index)
             if measure_number is not None and measure_number not in open_word["measure_numbers"]:
@@ -93,6 +108,14 @@ def prepare(data: dict[str, Any],
                 "id": f"w{len(words) + 1:04d}",
                 "text": component_text,
                 "syllable_ids": [syllable_id],
+                "syllable_components": [{
+                    "syllable_id": syllable_id, "text": component_text,
+                    "syllabic": component_syllabic,
+                    "musical_syllable_text": musical_syllable_text,
+                    "is_elision": is_elision, "component_index": component_index,
+                    "component_count": component_count,
+                    "event_index": event_index, "measure": measure_number,
+                }],
                 "event_indices": [event_index],
                 "measure_numbers": [measure_number] if measure_number is not None else [],
                 "complete": True,
@@ -100,7 +123,7 @@ def prepare(data: dict[str, Any],
             })
 
         if component_syllabic == "end":
-            close_word()
+            close_word(incomplete=bool(open_word and open_word.get("incomplete_start")))
 
     for event_index, event in enumerate(events):
         text = event.get("text")
@@ -219,7 +242,7 @@ def prepare(data: dict[str, Any],
             # One musical event can carry several elided lexical components.
             # Apply each component's own syllabic boundary without creating
             # extra musical syllables or note attacks.
-            for fragment in lyric_fragments:
+            for component_index, fragment in enumerate(lyric_fragments):
                 component_text = str(fragment.get("text", "")).strip()
                 if not component_text:
                     continue
@@ -229,10 +252,15 @@ def prepare(data: dict[str, Any],
                     event_index,
                     syllable_id,
                     event.get("measure"),
+                    text,
+                    syllable["is_elision"],
+                    component_index,
+                    len(lyric_fragments),
                 )
         else:
             append_lexical_component(
-                text, syllabic, event_index, syllable_id, event.get("measure")
+                text, syllabic, event_index, syllable_id, event.get("measure"),
+                text, syllable["is_elision"], 0, 1
             )
 
         if tie in ("start", "continue") and midi is not None:

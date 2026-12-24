@@ -9,10 +9,11 @@ class LexicalReviewReportTests(unittest.TestCase):
             {"id": "a", "language": "ca", "part": "Voz 1", "source": "score",
              "text": "Ver", "measure_numbers": [1], "event_indices": [0],
              "segmentation_source": "musicxml_single_unverified",
+             "complete": True,
              "syllables": [{"text": "Ver", "components": ["Ver"]}]},
             {"id": "b", "language": "ca", "part": "Voz 1", "source": "score",
              "text": "ge", "measure_numbers": [1], "event_indices": [1],
-             "segmentation_source": "musicxml_single_unverified",
+             "segmentation_source": "musicxml_syllabic_incomplete", "complete": False,
              "syllables": [{"text": "ge", "components": ["ge"]}]},
             {"id": "c", "language": "ca", "part": "Voz 2", "source": "score",
              "text": "al", "measure_numbers": [11], "event_indices": [0],
@@ -26,6 +27,9 @@ class LexicalReviewReportTests(unittest.TestCase):
         self.assertIsNone(third["context_before"])
         self.assertIsNone(first["reviewed_lexical_text"])
         self.assertIn("word_boundary_not_confirmed", first["review_flags"])
+        self.assertEqual(first["review_priority"], "normal")
+        self.assertEqual(second["review_priority"], "high")
+        self.assertFalse(second["complete"])
 
     def test_context_does_not_cross_between_lyric_numbers(self):
         corpus = {"records": [

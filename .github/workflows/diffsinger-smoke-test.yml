@@ -1,0 +1,134 @@
+name: DiffSinger intelligibility comparison
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-chiaki:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install score processing dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Download pinned OpenUtau-Chiaki CPU renderer
+        run: |
+          curl -fL --retry 3 -o openutau-chiaki-cli.tar.gz \
+            https://github.com/chiakich/OpenUtau-chiaki/releases/download/v1.4.0/OpenUtau-Chiaki-cli-linux-x64.tar.gz
+          echo "cd8a89a7447ec4097170bf980ca96b4adccf3215c8e1e1298888cbd9f1cde3c8  openutau-chiaki-cli.tar.gz" | sha256sum -c
+          mkdir -p build/openutau
+          tar -xzf openutau-chiaki-cli.tar.gz -C build/openutau
+          chmod +x "$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+      - name: Discover installed CHiAKi phonemizers
+        run: |
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          "$CLI" phonemizers --singer "$PWD/build/openutau/Singers/Chiaki" > build/phonemizers.json
+      - name: Export complete words on their first syllable
+        run: |
+          for lang in ca en; do
+            if [ "$lang" = "ca" ]; then verse=1; else verse=2; fi
+            for bpm in 90 70; do
+              python export_openutau.py "12 canço de la verge.musicxml" \
+                --part 1 --language "$lang" --lyric-number "$verse" --bpm "$bpm" \
+                --from-measure 5 --measures 4 \
+                --phonemizers-json build/phonemizers.json \
+                --singer "$PWD/build/openutau/Singers/Chiaki" \
+                --out "build/voz1-\${lang}-word-\${bpm}.ou-score.json"
+            done
+          done
+      - name: Create projects and inspect phoneme allocation
+        run: |
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          for lang in ca en; do
+            for bpm in 90 70; do
+              base="build/voz1-\${lang}-word-\${bpm}"
+              "$CLI" ustx "\${base}.ou-score.json" --out "\${base}.ustx"
+              "$CLI" phonemize "\${base}.ustx" --singer "$PWD/build/openutau/Singers/Chiaki" > "\${base}.phonemize.json"
+            done
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for lang in ("ca", "en"):
+              for bpm in (90, 70):
+                  base = Path(f"build/voz1-{lang}-word-{bpm}")
+                  report = json.loads(Path(str(base) + ".ou-score.report.json").read_text())
+                  phon = json.loads(base.with_suffix(".phonemize.json").read_text())
+                  notes = [n for p in phon.get("parts", []) for n in p.get("notes", [])]
+                  print(f"{lang} {bpm} BPM: lyrics={[n.get('lyric') for n in notes]}")
+                  print(f"  rendering={report['lyric_rendering']}; warnings={report['warnings']}")
+                  if report["lyric_rendering"] != "word_level":
+                      raise SystemExit(f"{lang} {bpm}: word-level lyric placement not active")
+                  if not notes or not any(len(str(n.get("lyric", ""))) > 3 for n in notes):
+                      raise SystemExit(f"{lang} {bpm}: complete word was not passed to phonemizer")
+                  errors = list(phon.get("errors", []))
+                  for part in phon.get("parts", []):
+                      errors.extend(p for p in part.get("phonemes", []) if p.get("error"))
+                  if errors:
+                      raise SystemExit(f"{lang} {bpm}: phoneme errors: {errors[:5]}")
+          PY
+      - name: Render four intelligibility comparison WAVs on CPU
+        run: |
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          SINGER="$PWD/build/openutau/Singers/Chiaki"
+          for lang in ca en; do
+            for bpm in 90 70; do
+              base="build/voz1-\${lang}-word-\${bpm}"
+              "$CLI" render "\${base}.ustx" --singer "$SINGER" --runner cpu \
+                --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
+                --seed 1 --out "\${base}.wav"
+            done
+          done
+      - name: Verify all WAV files
+        run: |
+          python - <<'PY'
+          import wave
+          from pathlib import Path
+          for lang in ("ca", "en"):
+              for bpm in (90, 70):
+                  path = Path(f"build/voz1-{lang}-word-{bpm}.wav")
+                  with wave.open(str(path), "rb") as wav:
+                      frames, rate, channels = wav.getnframes(), wav.getframerate(), wav.getnchannels()
+                      if frames <= 0 or rate != 44100:
+                          raise SystemExit(f"{path}: invalid WAV: {frames=} {rate=}")
+                      print(f"{path.name}: {frames/rate:.2f}s, {rate}Hz, {channels} channel(s), {path.stat().st_size} bytes")
+          PY
+      - name: Upload comparison audio, projects and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diffsinger-chiaki-intelligibility-comparison
+          path: |
+            build/voz1-ca-word-90.wav
+            build/voz1-ca-word-70.wav
+            build/voz1-en-word-90.wav
+            build/voz1-en-word-70.wav
+            build/voz1-ca-word-90.ustx
+            build/voz1-ca-word-70.ustx
+            build/voz1-en-word-90.ustx
+            build/voz1-en-word-70.ustx
+            build/voz1-ca-word-90.ou-score.json
+            build/voz1-ca-word-70.ou-score.json
+            build/voz1-en-word-90.ou-score.json
+            build/voz1-en-word-70.ou-score.json
+            build/voz1-ca-word-90.ou-score.report.json
+            build/voz1-ca-word-70.ou-score.report.json
+            build/voz1-en-word-90.ou-score.report.json
+            build/voz1-en-word-70.ou-score.report.json
+            build/voz1-ca-word-90.phonemize.json
+            build/voz1-ca-word-70.phonemize.json
+            build/voz1-en-word-90.phonemize.json
+            build/voz1-en-word-70.phonemize.json
+            build/phonemizers.json
+            if-no-files-found: warn

@@ -37,6 +37,48 @@ class G2PCorpusTests(unittest.TestCase):
         self.assertEqual(record["segmentation_source"], "musicxml_syllabic")
         self.assertTrue(record["lexical_review_required"])
 
+    def test_elision_word_records_use_only_their_own_lexical_component(self):
+        shared = {
+            "id": "s2", "text": "tre‿es", "components": ["tre", "es"],
+            "is_elision": True, "measure": 1, "event_index": 1,
+        }
+        corpus = build_corpus([{
+            "source": "sample.musicxml", "language": "ca", "lyric_number": 1,
+            "part": {"number": 1, "name": "Voz 1"},
+            "words": [
+                {"text": "cantre", "syllable_ids": ["s1", "s2"],
+                 "syllable_components": [
+                     {"syllable_id": "s1", "text": "can", "syllabic": "begin",
+                      "musical_syllable_text": "can", "event_index": 0, "measure": 1},
+                     {"syllable_id": "s2", "text": "tre", "syllabic": "end",
+                      "musical_syllable_text": "tre‿es", "is_elision": True,
+                      "component_index": 0, "component_count": 2,
+                      "event_index": 1, "measure": 1},
+                 ]},
+                {"text": "esguard", "syllable_ids": ["s2", "s3"],
+                 "syllable_components": [
+                     {"syllable_id": "s2", "text": "es", "syllabic": "begin",
+                      "musical_syllable_text": "tre‿es", "is_elision": True,
+                      "component_index": 1, "component_count": 2,
+                      "event_index": 1, "measure": 1},
+                     {"syllable_id": "s3", "text": "guard", "syllabic": "end",
+                      "musical_syllable_text": "guard", "event_index": 2, "measure": 1},
+                 ]},
+            ],
+            "syllables": [
+                {"id": "s1", "text": "can", "components": ["can"], "measure": 1, "event_index": 0},
+                shared,
+                {"id": "s3", "text": "guard", "components": ["guard"], "measure": 1, "event_index": 2},
+            ],
+        }])
+        left, right = corpus["records"]
+        self.assertEqual([s["text"] for s in left["syllables"]], ["can", "tre"])
+        self.assertEqual([s["text"] for s in right["syllables"]], ["es", "guard"])
+        self.assertEqual(left["syllables"][-1]["musical_syllable_text"], "tre‿es")
+        self.assertEqual(right["syllables"][0]["musical_syllable_text"], "tre‿es")
+        self.assertTrue(left["syllables"][-1]["is_elision"])
+        self.assertTrue(right["syllables"][0]["is_elision"])
+
     def test_preserves_multiple_occurrences_instead_of_deduplicating_context(self):
         doc = {
             "language": "en", "part": {"name": "Voz 2"},

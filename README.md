@@ -26,7 +26,7 @@ Además, cuando una partitura tenga varias líneas vocales, la aplicación permi
 
 El usuario **no selecciona el compás**. Se lee de MusicXML y se conserva automáticamente. Así evitamos que un dato musical de la propia partitura pueda introducirse mal o desincronizar el resultado.
 
-La partitura puede contener textos alternativos en varios idiomas. En esta canción el usuario elige **catalán o inglés**; cada idioma se asocia al número de letra correspondiente en `score_profiles.json`. La aplicación no debe pedir al usuario que conozca los números internos de letra de MusicXML. Si otro archivo no tiene un perfil lingüístico, se configurará su correspondencia una sola vez o se indicará el número de letra explícitamente.
+La partitura puede contener varios textos alternativos. En esta canción hay cuatro variantes: catalán (números MusicXML 1 y 3) e inglés (2 y 4). La interfaz debe ofrecer idioma y variante/estrofa, no obligar al usuario a conocer los números internos de MusicXML. El perfil registra todos los números disponibles; si no se selecciona una variante, el idioma utiliza la primera como predeterminada.
 
 ## Requisitos
 
@@ -58,7 +58,13 @@ Extraer la segunda voz y solo ocho compases desde el primero:
 python extract_score.py "12 canço de la verge.musicxml" --part 2 --language en --bpm 90 --from-measure 11 --measures 8 --out build/voz2-en.json
 ```
 
-También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` también se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`, pero la interfaz debe presentar idiomas (Català / English), no números.
+Para extraer la segunda variante catalana, por ejemplo, se indica el idioma y el número de letra:
+
+```powershell
+python extract_score.py "12 canço de la verge.musicxml" --part 1 --language ca --lyric-number 3 --bpm 90 --out build/voz1-ca-estrofa2.json
+```
+
+La segunda variante inglesa corresponde al número 4. También acepta un nombre exacto de parte con `--part "Voz 1"`. El alias `--voice` se admite por compatibilidad. `--verse` sigue disponible como alias técnico de `--lyric-number`; la interfaz debe presentar idioma y estrofa, no números internos.
 
 Si la partitura no contiene indicación de tempo, hay que indicar `--bpm`. Si contiene varios tempos distintos, se puede indicar `--bpm` para fijar un tempo constante de ensayo. Sin esa sustitución, el extractor avisa y no simplifica silenciosamente los cambios. Por ahora también rechaza cambios de compás, porque el motor debe recibir una métrica inequívoca.
 
@@ -76,7 +82,7 @@ Las pruebas cubren el extractor, la integración con la partitura real y el nuev
 
 ## Partitura de prueba incluida
 
-`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Las voces contienen dos variantes de texto: catalán (número de letra 1) e inglés (número de letra 2). La letra de Voz 1 empieza desde el comienzo de la obra; la de Voz 2 entra en el compás 11. Por eso, para probar ocho compases de Voz 2 hay que seleccionar los compases 11–18, no 1–8. El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
+`12 canço de la verge.musicxml` contiene cuatro partes: Voz 1, Voz 2 y dos pentagramas de teclado. Cada voz contiene cuatro números de letra: catalán (1 y 3) e inglés (2 y 4). La letra de Voz 1 empieza desde el comienzo de la obra; la de Voz 2 entra en el compás 11. Por eso, para probar ocho compases de Voz 2 hay que seleccionar los compases 11–18, no 1–8. El compás detectado en el XML es 2/4. No hay una indicación de tempo explícita.
 
 ## Preparación de letra y sílabas
 
@@ -203,7 +209,7 @@ python generate_g2p_corpus.py
 
 El generador recorre la partitura completa, no solo un fragmento de ocho compases. Procesa los números MusicXML 1 y 3 como textos catalanes, y 2 y 4 como textos ingleses, para ambas voces. Conserva el número de letra en cada registro para que el contexto léxico y las agrupaciones de revisión nunca mezclen estrofas o versiones. Esta correspondencia está definida expresamente para la partitura de ejemplo; no se deduce automáticamente para otras obras.
 
-El resultado se escribe en `build/g2p/`: ocho extracciones, ocho preparaciones de letra, `g2p-review.json` y `lexical-review-queue.json`. La cola aporta contexto anterior y posterior solo dentro de la misma voz, idioma y número de letra. No propone palabras ni corrige la letra: todos los límites y grafías siguen pendientes de revisión contra la edición fuente. Se puede cambiar el directorio con `--out`. No se genera audio ni se aprueba automáticamente ningún resultado G2P.
+El resultado se escribe en `build/g2p/`: ocho extracciones, ocho preparaciones de letra, `g2p-review.json` y `lexical-review-queue.json`. La cola aporta contexto anterior y posterior solo dentro de la misma voz, idioma y número de letra. En las elisiones, cada unidad léxica conserva únicamente su componente textual (por ejemplo, `tre` en una palabra y `al` en la siguiente), aunque ambas compartan una única sílaba y nota musical. Así, la evaluación G2P no pronuncia dos veces la sílaba completa ni atribuye a una palabra el fragmento léxico de la otra. Se conserva además el texto completo de la sílaba musical para reconstruir su alineación. No propone palabras ni corrige la letra: todos los límites y grafías siguen pendientes de revisión contra la edición fuente. Se puede cambiar el directorio con `--out`. No se genera audio ni se aprueba automáticamente ningún resultado G2P.
 
 ## Primera evaluación G2P: catalán con Epitran
 
@@ -251,3 +257,26 @@ python evaluate_g2p_ca.py build/g2p/g2p-review.json --groups build/g2p/lexical-g
 ```
 
 La evaluación nueva conserva los registros de sílabas, sus referencias musicales y las pronunciaciones manuales disponibles. La salida de Epitran sigue siendo solo una candidata: tanto la revisión lingüística como la alineación IPA-sílaba permanecen pendientes. No se agrupan automáticamente tokens ni se aprueba ninguna pronunciación.
+
+
+## Primera prueba de canto con OpenUtau-Chiaki / DiffSinger
+
+Se incorpora un puente experimental desde MusicXML hasta un sintetizador neuronal de canto real. Se utiliza el CLI de OpenUtau-Chiaki, que incluye CHiAKi, sus fonemizadores y el render DiffSinger para CPU.
+
+La voz CHiAKi tiene inglés entre sus idiomas entrenados; catalán se construye a partir de fonemas existentes y presenta un acento más marcado. Por tanto, que la fonemización catalana termine sin errores no acredita una pronunciación catalana natural. La voz exige atribución al publicar (por ejemplo, \`Vocal: CHiAKi (DiffSinger)\`). Su licencia permite obras comerciales y contempla integración en aplicaciones; si el producto que la incorpora es de pago, hay que contactar con la autora. El vocoder incluido tiene licencia Apache-2.0. Verifica siempre los términos vigentes antes de distribuir un producto.
+
+### Corrección importante: enviar palabras completas al fonemizador
+
+La primera prueba colocaba cada sílaba MusicXML como si fuera una palabra independiente. Por ejemplo, una palabra inglesa dividida entre varias notas llegaba al fonemizador como dos entradas separadas. Aunque los fonemas fueran técnicamente válidos, se perdía el contexto léxico y la unión natural de la palabra.
+
+El exportador ahora utiliza \`prepared.words\`: coloca la palabra completa en la primera nota de su grupo silábico y \`+\` en las notas siguientes. Es el modo de entrada recomendado por OpenUtau-Chiaki para palabras de varias sílabas. Las notas y sus alturas/duraciones se conservan; no se cambia la partitura. Las palabras incompletas por comenzar o terminar un fragmento se mantienen en modo silábico y quedan advertidas. Las elisiones que asignan dos palabras a una misma nota siguen bloqueadas salvo experimento explícito.
+
+### Comparación de inteligibilidad
+
+El flujo de GitHub Actions prepara Voz 1, compases 5–8, en catalán e inglés. Genera cuatro WAV: palabra completa a 90 BPM y a 70 BPM para cada idioma. Así se puede comparar el efecto del agrupamiento léxico y el de dar más tiempo a la articulación sin cambiar la voz, los fonemizadores ni los parámetros recomendados de inferencia.
+
+Se publican como artefacto los WAV, los proyectos \`.ustx\`, los mapas de fonemas y los informes. La comprobación automática detecta errores de fonemización y valida los WAV; no puede medir por sí sola si una persona entiende la letra. La valoración auditiva sigue siendo necesaria, especialmente para catalán.
+
+Para comparar con el modo anterior, el exportador conserva \`--syllable-level\`. El comportamiento normal ahora es palabra completa en la primera nota y \`+\` en las siguientes.
+
+El exportador conserva métrica, tempo, alturas, duraciones, silencios, continuaciones melismáticas y ligaduras. No inventa palabras para grupos incompletos ni fuerza una pronunciación dudosa en las elisiones. La prioridad de esta fase es conseguir una voz inteligible antes de ampliar a Voz 2, frases largas, elisiones y mezcla con acompañamiento.

@@ -37,7 +37,17 @@ def evaluate(corpus, transcribe, provider):
         ipa, error = cache[normalized]
         records.append({
             "id": record["id"], "text": word, "part": record.get("part"),
+            "lyric_number": record.get("lyric_number"),
             "measure_numbers": record.get("measure_numbers", []),
+            "syllables": [{
+                "text": syllable.get("text"),
+                "musical_syllable_text": syllable.get("musical_syllable_text"),
+                "is_elision": syllable.get("is_elision", False),
+                "component_index": syllable.get("component_index"),
+                "component_count": syllable.get("component_count"),
+                "measure": syllable.get("measure"),
+                "event_index": syllable.get("event_index"),
+            } for syllable in record.get("syllables", [])],
             "candidate_ipa": ipa, "error": error, "normalized_text": normalized,
             "input_unit": "score_token", "lexical_review_required": True,
             "review_status": "pending", "alignment_status": "pending",
