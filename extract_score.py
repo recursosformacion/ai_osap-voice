@@ -283,6 +283,40 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
     }
 
 
+def resolve_lyric_selection(args: Any, profile: dict[str, Any]) -> tuple[int, str | None]:
+    """Resolve an explicit lyric number and its language without losing either."""
+    language_map = profile.get("languages", {})
+    if args.lyric_number is not None:
+        lyric_number = int(args.lyric_number)
+        language = args.language
+    elif args.verse is not None:
+        lyric_number = int(args.verse)
+        language = args.language
+    elif args.language:
+        if args.language not in language_map:
+            raise ValueError(
+                f"No mapping for language {args.language!r}; use --lyric-number "
+                "together with --language."
+            )
+        lyric_number = int(language_map[args.language]["lyric_number"])
+        language = args.language
+    else:
+        lyric_number = int(profile.get("default_lyric_number", 1))
+        language = profile.get("default_language")
+
+    if language:
+        available = profile.get("available_lyric_numbers", {}).get(language)
+        if available is None:
+            mapped = language_map.get(language, {}).get("lyric_number")
+            available = [mapped] if mapped is not None else []
+        if lyric_number not in [int(item) for item in available]:
+            raise ValueError(
+                f"MusicXML lyric number {lyric_number} is not registered for "
+                f"language {language!r}; available: {available}."
+            )
+    return lyric_number, language
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="MusicXML or compressed MXL file")
@@ -313,21 +347,10 @@ def main() -> None:
         parser.error("Use only one of --lyric-number or --verse")
 
     profile = _profile(args.input)
-    language_map = profile.get("languages", {})
-    if args.lyric_number is not None:
-        lyric_number, language = args.lyric_number, None
-    elif args.verse is not None:
-        lyric_number, language = args.verse, None
-    elif args.language:
-        if args.language not in language_map:
-            parser.error(
-                f"No mapping for language {args.language!r} in {PROFILES_FILE.name}; "
-                "use --lyric-number instead."
-            )
-        lyric_number, language = int(language_map[args.language]["lyric_number"]), args.language
-    else:
-        lyric_number = int(profile.get("default_lyric_number", 1))
-        language = profile.get("default_language")
+    try:
+        lyric_number, language = resolve_lyric_selection(args, profile)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     audit_data = (json.loads(args.lyrics_audit.read_text(encoding="utf-8"))
                   if args.lyrics_audit else None)
