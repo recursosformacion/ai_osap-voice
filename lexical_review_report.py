@@ -12,7 +12,8 @@ def build_review_report(corpus):
     records = corpus.get("records", [])
     streams = {}
     for record in records:
-        key = (record.get("language"), record.get("part"), record.get("source"))
+        key = (record.get("language"), record.get("part"), record.get("source"),
+               record.get("lyric_number"))
         streams.setdefault(key, []).append(record)
 
     report = []
@@ -36,6 +37,7 @@ def build_review_report(corpus):
                 "record_id": record.get("id"),
                 "language": key[0],
                 "part": key[1],
+                "lyric_number": key[3],
                 "source": key[2],
                 "score_text": record.get("text", ""),
                 "measure_numbers": list(record.get("measure_numbers", [])),
