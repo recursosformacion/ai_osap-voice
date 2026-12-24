@@ -195,13 +195,15 @@ Se repite la extracción para Voz 1/Voz 2 y catalán/inglés (Voz 2 empieza en e
 
 ### Generación automática del corpus de ejemplo
 
-Para la partitura incluida, se pueden generar las cuatro combinaciones con:
+Para la partitura incluida, se pueden generar las ocho combinaciones (dos voces × cuatro números de letra) con:
 
 ```powershell
 python generate_g2p_corpus.py
 ```
 
-El resultado se escribe en `build/g2p/`: cuatro extracciones, cuatro preparaciones de letra y `g2p-review.json`. Se puede cambiar el directorio con `--out`. Los compases e idiomas están configurados para la partitura de ejemplo; no es un selector genérico de partituras. No se genera audio ni se ejecuta todavía un motor G2P.
+El generador recorre la partitura completa, no solo un fragmento de ocho compases. Procesa los números MusicXML 1 y 3 como textos catalanes, y 2 y 4 como textos ingleses, para ambas voces. Conserva el número de letra en cada registro para que el contexto léxico y las agrupaciones de revisión nunca mezclen estrofas o versiones. Esta correspondencia está definida expresamente para la partitura de ejemplo; no se deduce automáticamente para otras obras.
+
+El resultado se escribe en `build/g2p/`: ocho extracciones, ocho preparaciones de letra, `g2p-review.json` y `lexical-review-queue.json`. La cola aporta contexto anterior y posterior solo dentro de la misma voz, idioma y número de letra. No propone palabras ni corrige la letra: todos los límites y grafías siguen pendientes de revisión contra la edición fuente. Se puede cambiar el directorio con `--out`. No se genera audio ni se aprueba automáticamente ningún resultado G2P.
 
 ## Primera evaluación G2P: catalán con Epitran
 
