@@ -119,7 +119,8 @@ class ExportOpenUtauTests(unittest.TestCase):
         )
         self.assertEqual(score["notes"][0]["lyric"], "Sing")
         self.assertEqual(score["notes"][1]["lyric"], "ing")
-        self.assertTrue(any("Incomplete MusicXML word" in item for item in report["warnings"]))
+        self.assertEqual(report["unverified_word_tokens"], 1)
+        self.assertTrue(any("lack confirmed word boundaries" in item for item in report["warnings"]))
 
     def test_refuses_multi_component_elision_by_default(self):
         extracted, prepared = sample()
