@@ -114,12 +114,32 @@ def prepare(data: dict[str, Any],
 
         syllable_id = f"s{len(syllables) + 1:05d}"
         override = overrides.get(text) or overrides.get(text.casefold())
+        lyric_fragments = event.get("lyric_fragments") or []
+        components = [str(fragment.get("text", "")).strip()
+                      for fragment in lyric_fragments if str(fragment.get("text", "")).strip()]
+        if not components:
+            components = _components(text)
+        audit_measure = event.get("lyrics_audit")
+        incidences = (audit_measure or {}).get("incidences", [])
+        high_uncertainty = any(item.get("uncertainty") == "high" for item in incidences)
+        forced_doubt = any(item.get("kind") == "fallback_non_synalepha_merge"
+                           for item in incidences)
+        audit_status = ("doubtful" if high_uncertainty or forced_doubt else
+                        "review" if incidences else "ok" if audit_measure else "unavailable")
         syllable = {
             "id": syllable_id,
             "text": text,
             "syllabic": syllabic,
-            "components": _components(text),
-            "is_elision": ELISION_MARK in text,
+            "components": components,
+            "lyric_fragments": lyric_fragments,
+            "component_syllabic": [fragment.get("syllabic") for fragment in lyric_fragments],
+            "is_elision": bool(event.get("is_elision", ELISION_MARK in text)),
+            "has_extend": bool(event.get("has_extend", False)),
+            "recognition": {
+                "status": audit_status,
+                "alignment_mode": (audit_measure or {}).get("alignment_mode"),
+                "incidences": incidences,
+            },
             "event_index": event_index,
             "measure": event.get("measure"),
             "start_beats": event.get("start_beats"),
@@ -166,6 +186,16 @@ def prepare(data: dict[str, Any],
 
     close_word(incomplete=open_word is not None)
 
+    audit_summary = data.get("lyrics_audit")
+    if audit_summary:
+        totals = audit_summary.get("totals", {})
+        high_total = int(totals.get("high_uncertainty_count", 0) or 0)
+        if high_total:
+            warnings.append(
+                f"OMR audit reports {high_total} high-uncertainty lyric item(s); "
+                "only affected measures are marked doubtful when their detail is available."
+            )
+
     return {
         "source": data.get("source"),
         "part": data.get("part"),
@@ -177,6 +207,12 @@ def prepare(data: dict[str, Any],
         "duration_seconds": data.get("duration_seconds"),
         "words": words,
         "syllables": syllables,
+        "lyrics_audit": audit_summary,
+        "recognition": {
+            "doubtful_syllables": sum(s["recognition"]["status"] == "doubtful" for s in syllables),
+            "review_syllables": sum(s["recognition"]["status"] == "review" for s in syllables),
+            "audit_unavailable_syllables": sum(s["recognition"]["status"] == "unavailable" for s in syllables),
+        },
         "phonemization": {
             "status": (
                 "complete" if syllables and all(s["phonemes"] for s in syllables)
