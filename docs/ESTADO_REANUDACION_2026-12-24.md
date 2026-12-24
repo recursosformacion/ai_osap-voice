@@ -13,8 +13,9 @@ Este documento es el punto de reanudación tras la pausa de dos días. Mantenerl
 
 ## Estado de ai_osap-voice
 
-Último commit conocido en `main`:
-`3e553ee723df6df493138c8930b92d087990e2b4` — `Document word-context phoneme redistribution for syllable notes`.
+Último commit funcional en `main` al cierre de esta revisión:
+`39de8a5b657b952cc7b2f4ff5603889a6257c388` — `Test word boundary note mapping safety`.
+El checkpoint inicial se guardó en `a60d6c9318554dc2cf69662f7b0b5826f027a31f`; después se incorporaron los cambios de límites de palabra y protección del exportador.
 
 CI asociado:
 - Extractor tests: run `51580180107`, concluido correctamente; 64 pruebas.
@@ -58,20 +59,21 @@ El README OMR declara que:
 El postprocesado OMR convierte marcas internas de sinalefa `_` o `‿` en varios fragmentos `<text>` dentro de un mismo `<lyric>`, separados por `<elision> </elision>`. Cada fragmento conserva su propio `<syllabic>`. Puede conservar también `<extend>` y `<end-line>`.
 
 Esto significa que:
-- Un espacio normal dentro del contenido de un único `<text>` NO debe interpretarse como elisión ni como límite fiable de sílaba.
+- Un espacio normal dentro del contenido de un único `<text>` es un límite léxico entre palabras, pero no es una elisión. El lector de voz ahora divide ese nodo en fragmentos separados y conserva el texto original en `lyric_markup`.
 - Un elemento MusicXML `<elision>` es una marca estructural explícita de elisión; no equivale a un espacio normal.
-- Los fragmentos a ambos lados de `<elision>` pueden ser componentes léxicos de palabras distintas y compartir un mismo evento/ataque musical por sinalefa.
+- Los fragmentos a ambos lados de `<elision>` pueden ser componentes léxicos de palabras distintas y compartir un mismo evento/ataque musical por sinalefa. Esa excepción estructural no se debe confundir con el espacio normal, que cierra una palabra.
 - El guion de continuación de palabra se expresa mediante `<syllabic>begin/middle/end</syllabic>` en fragmentos/eventos sucesivos. La interpretación final debe contrastar también el texto original y el orden de los nodos.
 - No aplanar los nodos ni convertir elisión en guion. No inferir que cada componente de una elisión necesita un ataque independiente: el OMR puede representarlos como una sola sílaba musical en una nota, y la voz debe conservar esa realidad musical.
 
 ### Compatibilidad actual y límite pendiente
 
-La lectura original de MusicXML/MXL en `musicxml_lyrics.py` ya conserva fragmentos y elisiones; las pruebas cubren tres componentes elididos, límites silábicos individuales, espacios literales y lectura MXL desde el rootfile.
+La lectura original de MusicXML/MXL en `musicxml_lyrics.py` conserva fragmentos y elisiones; ahora divide los textos con espacios en tokens léxicos separados y marca los tokens posteriores como `syllabic_inferred` con valor `single`. Las pruebas cubren tres componentes elididos, límites silábicos individuales, espacios literales y lectura MXL desde el rootfile.
 
 `prepare_lyrics.py` ya mantiene los componentes léxicos separados al construir `words`, incluso si comparten el mismo `event_index`.
 
 El exportador `export_openutau.py` se protege deliberadamente:
 - Si dos palabras confirmadas comparten el mismo evento por una elisión, no intenta tratarlas como una palabra completa repartida entre notas.
+- Si dos fragmentos separados por espacio han quedado asignados al mismo evento/nota, el exportador lo rechaza: son palabras distintas y la partitura debe asignar al menos un evento musical a cada una.
 - Una elisión con varios componentes no se pronuncia automáticamente como si fuera una palabra concatenada; por defecto se rechaza para evitar audio engañoso.
 - Existe un modo experimental explícito para concatenar componentes, pero no es una solución validada y no debe convertirse en valor por defecto.
 
