@@ -102,6 +102,26 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertFalse(syllable["is_elision"])
         self.assertEqual(syllable["components"], ["foo bar,"])
 
+    def test_audit_incidence_on_melisma_measure_marks_previous_syllable(self):
+        continuation = event(None, midi=64, start=1, duration=2, measure=2)
+        continuation["lyrics_audit"] = {
+            "alignment_mode": "fallback",
+            "incidences": [{
+                "kind": "fallback_non_synalepha_merge",
+                "uncertainty": "high",
+                "text": "a e",
+                "detail": "uncertain continuation measure",
+            }],
+        }
+        result = prepare(self.source([
+            event("la", "single", start=0, duration=1, measure=1),
+            continuation,
+        ]))
+        syllable = result["syllables"][0]
+        self.assertEqual(syllable["recognition"]["status"], "doubtful")
+        self.assertEqual(syllable["recognition"]["alignment_mode"], "fallback")
+        self.assertEqual(len(syllable["recognition"]["incidences"]), 1)
+
     def test_attaches_ties_and_melisma_to_previous_syllable(self):
         result = prepare(self.source([
             event("la", "single", midi=60, start=0, duration=1, tie="start"),
