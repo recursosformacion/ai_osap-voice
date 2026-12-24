@@ -257,3 +257,38 @@ python evaluate_g2p_ca.py build/g2p/g2p-review.json --groups build/g2p/lexical-g
 ```
 
 La evaluación nueva conserva los registros de sílabas, sus referencias musicales y las pronunciaciones manuales disponibles. La salida de Epitran sigue siendo solo una candidata: tanto la revisión lingüística como la alineación IPA-sílaba permanecen pendientes. No se agrupan automáticamente tokens ni se aprueba ninguna pronunciación.
+
+
+## Primera prueba de canto con OpenUtau-Chiaki / DiffSinger
+
+Se incorpora un puente experimental desde MusicXML hasta un sintetizador neuronal de canto real. No se ejecutan directamente los ONNX: se utiliza el CLI oficial de OpenUtau-Chiaki, que incluye CHiAKi, sus fonemizadores y el render DiffSinger para CPU.
+
+La voz CHiAKi tiene inglés entre sus idiomas principales; catalán figura como experimental. La voz exige atribución al publicar (por ejemplo, \`Vocal: CHiAKi (DiffSinger)\`). Su licencia permite obras comerciales y contempla integración en aplicaciones; si el producto que la incorpora es de pago, hay que contactar con la autora. La voz no se redistribuye por separado. El vocoder incluido tiene licencia Apache-2.0. Verifica siempre los términos vigentes antes de distribuir un producto.
+
+### Render automático de prueba
+
+GitHub Actions descarga la versión fijada de OpenUtau-Chiaki CLI, comprueba SHA-256, descubre los fonemizadores instalados y prepara un fragmento corto de Voz 1 (compases 2–4) en catalán e inglés. El fragmento evita las elisiones de la partitura de prueba para no inventar cómo resolver dos componentes léxicos sobre una sola nota.
+
+El flujo ejecuta la fonemización y renderiza WAV a 44,1 kHz por CPU. Publica como artefacto los WAV, los proyectos \`.ustx\`, el mapa de fonemas y el informe de trazabilidad. Es una prueba técnica de extremo a extremo, no una validación de la pronunciación catalana ni una aprobación artística.
+
+Para ejecutarlo localmente con OpenUtau-Chiaki instalado:
+
+1. Consultar el ejecutable \`OpenUtau.Cli\` que acompaña a la aplicación.
+2. Obtener la lista real de fonemizadores:
+   \`\`\`powershell
+   .\\OpenUtau.Cli.exe phonemizers --singer "C:\\ruta\\OpenUtau-Chiaki\\Singers\\Chiaki" > build\\phonemizers.json
+   \`\`\`
+3. Exportar el fragmento:
+   \`\`\`powershell
+   python export_openutau.py "12 canço de la verge.musicxml" --part 1 --language en --lyric-number 2 --bpm 90 --from-measure 2 --measures 3 --phonemizers-json build/phonemizers.json --singer "C:\\ruta\\Singers\\Chiaki" --out build\\voz1-en.ou-score.json
+   \`\`\`
+4. Crear el proyecto, comprobar fonemas y renderizar:
+   \`\`\`powershell
+   .\\OpenUtau.Cli.exe ustx build\\voz1-en.ou-score.json --out build\\voz1-en.ustx
+   .\\OpenUtau.Cli.exe phonemize build\\voz1-en.ustx --singer "C:\\ruta\\Singers\\Chiaki"
+   .\\OpenUtau.Cli.exe render build\\voz1-en.ustx --singer "C:\\ruta\\Singers\\Chiaki" --runner cpu --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 --seed 1 --out build\\voz1-en.wav
+   \`\`\`
+
+El exportador conserva la métrica, el tempo, las alturas, las duraciones, los silencios, las continuaciones melismáticas y las ligaduras. Rechaza por defecto una elisión que reúna varios componentes léxicos en una sola nota: no se fuerza una pronunciación dudosa. La opción \`--allow-unverified-elisions\` solo permite una prueba marcada expresamente como experimental.
+
+El resultado de este puente será la primera referencia audible. Después habrá que revisar los errores fonéticos, la pronunciación catalana, la distribución de consonantes y vocales, la continuidad de las elisiones y la sincronización con el acompañamiento antes de pensar en producción.
