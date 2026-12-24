@@ -35,7 +35,7 @@ def _midi(note_node: ET.Element) -> int | None:
         return None
     alter = float(values.get("alter") or 0)
     octave = int(values["octave"])
-    return int(m21pitch.Pitch(f"{step}{'+' if alter > 0 else ''}{alter if alter else ''}{octave}").midi)
+    return int(m21pitch.Pitch(f"{step}{octave}").transpose(alter).midi)
 
 def _lyric_payload(note_node: ET.Element, lyric_number: int) -> dict[str, Any] | None:
     lyric = next((n for n in note_node if _tag(n) == "lyric"
