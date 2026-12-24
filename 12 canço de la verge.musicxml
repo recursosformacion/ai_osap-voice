@@ -8,7 +8,7 @@
   <identification>
     <creator type="composer">Editorial BOl LEAU Pau Casals</creator>
     <encoding>
-      <encoding-date>2026-12-23</encoding-date>
+      <encoding-date>2026-12-24</encoding-date>
       <software>music21 v.10.5.2</software>
       <supports element="beam" type="yes" />
       <supports element="stem" type="yes" />
@@ -41,25 +41,25 @@
     <credit-words default-x="1290" default-y="1720" font-size="11" justify="right" valign="top">Editorial BOl LEAU Pau Casals</credit-words>
   </credit>
   <part-list>
-    <score-part id="P1abb621b26143bba94043637573dea55">
+    <score-part id="P1f04588624311301c60339f97d7084ae">
       <part-name>Voz 1</part-name>
       <part-abbreviation>V1</part-abbreviation>
     </score-part>
-    <score-part id="Ped7b8bd552e6813b443125c318bb3700">
+    <score-part id="P2e9d0e19a409f2c8ca4be9ed4df26986">
       <part-name>Voz 2</part-name>
       <part-abbreviation>V2</part-abbreviation>
     </score-part>
-    <score-part id="Pa6eb7ff1b7c9ebcb335b33c64045b1ea">
+    <score-part id="Paf2b8ad4593008dfbabc5168e02f2332">
       <part-name>Teclado (MD)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
-    <score-part id="Pdc121eb7cb49fa240f415dbfc26d40d6">
+    <score-part id="Pab8d50aacd416750aea48f01d05a623b">
       <part-name>Teclado (MI)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P1abb621b26143bba94043637573dea55">
+  <part id="P1f04588624311301c60339f97d7084ae">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -76,6 +76,20 @@
           <line>2</line>
         </clef>
       </attributes>
+      <direction>
+        <direction-type>
+          <words default-y="45" font-weight="bold">Josep Ma Rovira Poco andante</words>
+        </direction-type>
+      </direction>
+      <direction>
+        <direction-type>
+          <metronome parentheses="no">
+            <beat-unit>quarter</beat-unit>
+            <per-minute>64</per-minute>
+          </metronome>
+        </direction-type>
+        <sound tempo="64" />
+      </direction>
       <note>
         <pitch>
           <step>C</step>
@@ -87,6 +101,10 @@
           <syllabic>begin</syllabic>
           <text>Vos</text>
         </lyric>
+        <lyric name="2" number="2">
+          <syllabic>single</syllabic>
+          <text>Ris</text>
+        </lyric>
       </note>
       <note>
         <pitch>
@@ -96,12 +114,15 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>middle</syllabic>
-          <text>tre‿al</text>
+          <syllabic>end</syllabic>
+          <text>tre</text>
+          <elision> </elision>
+          <syllabic>begin</syllabic>
+          <text>al</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
-          <text>Ris</text>
+          <text>ing</text>
         </lyric>
       </note>
       <note>
@@ -114,10 +135,6 @@
         <lyric name="1" number="1">
           <syllabic>end</syllabic>
           <text>tao</text>
-        </lyric>
-        <lyric name="2" number="2">
-          <syllabic>single</syllabic>
-          <text>ing</text>
         </lyric>
       </note>
       <note>
@@ -287,8 +304,8 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>begin</syllabic>
-          <text>tre‿es</text>
+          <syllabic>single</syllabic>
+          <text>tre</text>
         </lyric>
       </note>
       <note>
@@ -299,8 +316,8 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
-          <text>guard</text>
+          <syllabic>single</syllabic>
+          <text>es guard</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
@@ -590,7 +607,10 @@
         <type>eighth</type>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
-          <text>que‿ens</text>
+          <text>que</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
+          <text>ens</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
@@ -731,6 +751,10 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <lyric name="1" number="1">
+          <syllabic>single</syllabic>
+          <text>la</text>
+        </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>Keep</text>
@@ -743,10 +767,6 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
-        <lyric name="1" number="1">
-          <syllabic>single</syllabic>
-          <text>la</text>
-        </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>us.</text>
@@ -876,10 +896,6 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
-        <lyric name="2" number="2">
-          <syllabic>single</syllabic>
-          <text>pres</text>
-        </lyric>
       </note>
       <note>
         <pitch>
@@ -888,9 +904,13 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
+        <lyric name="1" number="1">
+          <syllabic>single</syllabic>
+          <text>glo ria.</text>
+        </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
-          <text>ence.</text>
+          <text>pres ence.</text>
         </lyric>
       </note>
     </measure>
@@ -1676,7 +1696,7 @@
     </measure>
   </part>
   <!--=========================== Part 2 ===========================-->
-  <part id="Ped7b8bd552e6813b443125c318bb3700">
+  <part id="P2e9d0e19a409f2c8ca4be9ed4df26986">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <print>
@@ -1822,7 +1842,10 @@
         <type>eighth</type>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
-          <text>que‿ens</text>
+          <text>que</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
+          <text>ens</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
@@ -2117,14 +2140,6 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
-        <lyric name="1" number="1">
-          <syllabic>single</syllabic>
-          <text>jo</text>
-        </lyric>
-        <lyric name="2" number="2">
-          <syllabic>single</syllabic>
-          <text>pres</text>
-        </lyric>
       </note>
       <note>
         <pitch>
@@ -2135,11 +2150,14 @@
         <type>quarter</type>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
+          <text>jo</text>
+          <elision> </elision>
+          <syllabic>single</syllabic>
           <text>ia.</text>
         </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
-          <text>ence.</text>
+          <text>pres ence.</text>
         </lyric>
       </note>
     </measure>
@@ -2911,7 +2929,7 @@
     </measure>
   </part>
   <!--=========================== Part 3 ===========================-->
-  <part id="Pa6eb7ff1b7c9ebcb335b33c64045b1ea">
+  <part id="Paf2b8ad4593008dfbabc5168e02f2332">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -4833,7 +4851,7 @@
     </measure>
   </part>
   <!--=========================== Part 4 ===========================-->
-  <part id="Pdc121eb7cb49fa240f415dbfc26d40d6">
+  <part id="Pab8d50aacd416750aea48f01d05a623b">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
