@@ -55,6 +55,7 @@ def build_corpus(documents: list[dict[str, Any]]) -> dict[str, Any]:
                 "part_number": part.get("number"),
                 "measure_numbers": list(word.get("measure_numbers", [])),
                 "segmentation_source": word.get("segmentation_source", "unknown"),
+                "complete": word.get("complete"),
                 "lexical_review_required": True,
                 "event_indices": list(word.get("event_indices", [])),
                 "syllables": [{
