@@ -152,6 +152,25 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
     selected_numbers, clip_start, clip_end = _measure_selection(
         part, first_measure, measure_count
     )
+    raw_lyrics = read_part_lyrics(path, part_number, lyric_number)
+    measure_starts = {}
+    for measure_obj in part.getElementsByClass(stream.Measure):
+        try:
+            measure_starts[int(measure_obj.number)] = float(measure_obj.getOffsetBySite(part))
+        except (TypeError, ValueError):
+            continue
+
+    audit_by_measure = {}
+    if lyrics_audit:
+        audit_summary = lyrics_audit.get("summary", {}).get(
+            "lyrics_audit", lyrics_audit.get("lyrics_audit", lyrics_audit)
+        )
+        for part_audit in audit_summary.get("by_part", []):
+            if int(part_audit.get("part_index", -1)) == part_number:
+                for measure_audit in part_audit.get("measures", []):
+                    if int(measure_audit.get("verse", lyric_number)) == lyric_number:
+                        audit_by_measure[int(measure_audit["measure"])] = measure_audit
+
     flat_part = part.flatten()
     candidates = []
     for element in flat_part.notesAndRests:
