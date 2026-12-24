@@ -46,6 +46,7 @@ def prepare(data: dict[str, Any],
             "event_indices": list(open_word["event_indices"]),
             "measure_numbers": measures,
             "complete": not incomplete,
+            "segmentation_source": "musicxml_syllabic",
         }
         words.append(word)
         if incomplete:
@@ -153,6 +154,7 @@ def prepare(data: dict[str, Any],
                 "event_indices": [event_index],
                 "measure_numbers": [event["measure"]] if event.get("measure") is not None else [],
                 "complete": True,
+                "segmentation_source": "musicxml_single_unverified",
             })
 
         if tie in ("start", "continue") and midi is not None:
