@@ -44,24 +44,6 @@ def _lyric_payload(note_node: ET.Element, lyric_number: int) -> dict[str, Any] |
     if lyric is None:
         return None
     fragments = []
-    pending_elision = False
-    for child in lyric:
-        name = _tag(child)
-        if name == "elision":
-            pending_elision = True
-        elif name == "text":
-            fragments.append({
-                "text": child.text or "",
-                "syllabic": next(((_n.text or "").strip() for _n in lyric
-                                  if _tag(_n) == "syllabic"), None)
-                              if not fragments else None,
-                "separator_before": "elision" if pending_elision else
-                                    ("space" if fragments else None),
-            })
-            pending_elision = False
-        elif name == "syllabic" and fragments:
-            # Syllabic applies to the next text fragment in MusicXML.
-            continue
     # Re-read in order so every text fragment gets its own preceding syllabic.
     fragments = []
     pending_elision = False
@@ -87,8 +69,7 @@ def _lyric_payload(note_node: ET.Element, lyric_number: int) -> dict[str, Any] |
     syllabic_values = {item["syllabic"] for item in fragments}
     return {
         "text": text,
-        "syllabic": fragments[0]["syllabic"] if len(syllabic_values) == 1
-                    else fragments[0]["syllabic"],
+        "syllabic": fragments[0]["syllabic"],
         "lyric_fragments": fragments,
         "is_elision": is_elision,
         "has_extend": any(_tag(child) == "extend" for child in lyric),
