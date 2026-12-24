@@ -77,6 +77,25 @@ class PrepareLyricsTests(unittest.TestCase):
         self.assertEqual(syllable["recognition"]["status"], "doubtful")
         self.assertEqual(syllable["recognition"]["alignment_mode"], "fallback")
 
+    def test_elision_keeps_distinct_lexical_words_on_one_note_event(self):
+        elided = event("tre‿es", "end", start=1, measure=1)
+        elided["is_elision"] = True
+        elided["lyric_fragments"] = [
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "es", "syllabic": "begin", "separator_before": "elision"},
+        ]
+        result = prepare(self.source([
+            event("can", "begin", start=0, measure=1),
+            elided,
+            event("guard", "end", start=2, measure=1),
+        ]))
+        self.assertEqual(len(result["syllables"]), 3)
+        self.assertEqual([word["text"] for word in result["words"]], ["cantre", "esguard"])
+        self.assertEqual(result["words"][0]["syllable_ids"][-1],
+                         result["words"][1]["syllable_ids"][0])
+        self.assertEqual(result["words"][0]["event_indices"], [0, 1])
+        self.assertEqual(result["words"][1]["event_indices"], [1, 2])
+
     def test_plain_space_does_not_create_an_elision(self):
         result = prepare(self.source([event("foo bar,", "single")]))
         syllable = result["syllables"][0]
