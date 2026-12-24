@@ -206,6 +206,12 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
                    None if element.isRest else int(element.pitch.midi))
         raw_queue = raw_lyrics.get(raw_key, [])
         raw_payload = raw_queue.pop(0) if raw_queue else None
+        if path.exists() and lyric is not None and lyric.text and raw_payload is None:
+            raise ValueError(
+                "Could not align the original MusicXML lyric markup with "
+                f"part {part_number}, measure {measure_number}, beat {local_start:g}. "
+                "The extractor will not silently discard elision/component markup."
+            )
         candidates.append((element, absolute_start, duration_beats, lyric, raw_payload))
 
     if not candidates:
