@@ -135,8 +135,12 @@ los compases: la marca local requiere el detalle de la medida.
 
 El informe no altera el texto ni autoriza a corregirlo automáticamente. MusicXML,
 auditoría OMR y preparación fonética siguen siendo capas independientes. La elisión
-musical se conserva como componentes de una sola sílaba cantada; la revisión de la
-pronunciación y de su reparto fonético sigue pendiente.
+musical se conserva como componentes de una sola sílaba cantada. Cada componente
+mantiene su propio `syllabic`: si la elisión enlaza el final de una palabra con el comienzo
+de otra, el corpus mantiene las dos unidades léxicas separadas aunque compartan el mismo
+evento/ataque musical. Las notas melismáticas heredan además las incidencias del compás
+donde continúa la sílaba. La revisión de la pronunciación y de su reparto fonético sigue
+pendiente.
 
 ## Arquitectura prevista
 
