@@ -37,9 +37,10 @@ def select_phonemizer(payload: Any, language: str) -> str:
         "ca": ("ca", "catalan", "català"),
         "en": ("en", "english"),
     }
-    wanted = aliases.get(language)
-    if not wanted:
+    raw_aliases = aliases.get(language)
+    if not raw_aliases:
         raise ValueError(f"Unsupported language code: {language}")
+    wanted = tuple(re.sub(r"[^a-z]", "", value.casefold()) for value in raw_aliases)
     items = _phonemizer_items(payload)
     exact = []
     approximate = []
