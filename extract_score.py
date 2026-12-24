@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 from typing import Any
 
+from musicxml_lyrics import read_part_lyrics
+
 from music21 import chord, converter, meter, note, stream, tempo
 
 PROFILES_FILE = Path(__file__).with_name("score_profiles.json")
@@ -132,7 +134,7 @@ def list_parts(path: Path) -> list[dict[str, Any]]:
 
 def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
             bpm: float | None = None, first_measure: int | None = None,
-            measure_count: int | None = None, language: str | None = None) -> dict[str, Any]:
+            measure_count: int | None = None, language: str | None = None,\n            lyrics_audit: dict[str, Any] | None = None) -> dict[str, Any]:
     score = converter.parse(str(path))
     parts = list(score.parts)
     if not parts:
@@ -171,11 +173,17 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
              if str(item.number or 1) == str(lyric_number)),
             None,
         )
-        candidates.append((element, absolute_start, duration_beats, lyric))
+        measure_start = measure_starts.get(measure_number, 0.0)
+        local_start = round(absolute_start - measure_start, 6)
+        raw_key = (measure_number, local_start, round(duration_beats, 6),
+                   None if element.isRest else int(element.pitch.midi))
+        raw_queue = raw_lyrics.get(raw_key, [])
+        raw_payload = raw_queue.pop(0) if raw_queue else None
+        candidates.append((element, absolute_start, duration_beats, lyric, raw_payload))
 
     if not candidates:
         raise ValueError(f"No notes or rests found in part {part_number} for the selected measures.")
-    if language is not None and not any(lyric is not None for _, _, _, lyric in candidates):
+    if language is not None and not any(lyric is not None for _, _, _, lyric, _ in candidates):
         raise ValueError(
             f"No lyrics were found for language {language!r} "
             f"(MusicXML lyric number {lyric_number}) in the selected part and measures."
@@ -191,10 +199,10 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
                     last_measure.barDuration.quarterLength)
             )
         else:
-            clip_end = max(start + duration for _, start, duration, _ in candidates)
+            clip_end = max(start + duration for _, start, duration, _, _ in candidates)
 
     events = []
-    for element, absolute_start, duration_beats, lyric in candidates:
+    for element, absolute_start, duration_beats, lyric, raw_payload in candidates:
         relative_start = absolute_start - clip_start
         events.append({
             "start_beats": relative_start,
@@ -204,11 +212,15 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
             "score_start_seconds": absolute_start * 60.0 / effective_bpm,
             "duration_seconds": duration_beats * 60.0 / effective_bpm,
             "midi": None if element.isRest else int(element.pitch.midi),
-            "text": lyric.text if lyric else None,
-            "syllabic": lyric.syllabic if lyric else None,
-            "lyric_number": lyric_number if lyric else None,
+            "text": (raw_payload or {}).get("text", lyric.text if lyric else None),
+            "syllabic": (raw_payload or {}).get("syllabic", lyric.syllabic if lyric else None),
+            "lyric_fragments": (raw_payload or {}).get("lyric_fragments"),
+            "is_elision": (raw_payload or {}).get("is_elision", False),
+            "has_extend": (raw_payload or {}).get("has_extend", False),
+            "lyric_number": lyric_number if (lyric or raw_payload) else None,
             "tie": element.tie.type if element.tie else None,
             "measure": _measure_number(element),
+            "lyrics_audit": audit_by_measure.get(_measure_number(element)),
         })
 
     events.sort(key=lambda event: (event["start_beats"], event["midi"] or -1))
@@ -228,6 +240,9 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
         "duration_beats": clip_duration,
         "duration_seconds": clip_duration * 60.0 / effective_bpm,
         "events": events,
+        "lyrics_audit": (lyrics_audit.get("summary", {}).get("lyrics_audit",
+                          lyrics_audit.get("lyrics_audit", lyrics_audit))
+                         if lyrics_audit else None),
     }
 
 
@@ -275,8 +290,10 @@ def main() -> None:
         lyric_number = int(profile.get("default_lyric_number", 1))
         language = profile.get("default_language")
 
+    audit_data = (json.loads(args.lyrics_audit.read_text(encoding="utf-8"))
+                  if args.lyrics_audit else None)
     result = extract(args.input, args.part, lyric_number, args.bpm,
-                     args.from_measure, args.measures, language)
+                     args.from_measure, args.measures, language, audit_data)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Extracted {len(result['events'])} events from {result['part']['name']}")
