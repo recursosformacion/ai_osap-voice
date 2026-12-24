@@ -43,6 +43,16 @@ class LexicalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one language, part and source"):
             build_units(self.corpus, [{"text": "Verge", "record_ids": ["2", "4"]}])
 
+    def test_group_cannot_cross_lyric_numbers(self):
+        corpus = {"records": [
+            {"id": "a", "language": "ca", "part": "Voz 1", "source": "score",
+             "lyric_number": 1, "syllables": [{"text": "Ver"}]},
+            {"id": "b", "language": "ca", "part": "Voz 1", "source": "score",
+             "lyric_number": 3, "syllables": [{"text": "La"}]},
+        ]}
+        with self.assertRaisesRegex(ValueError, "lyric number"):
+            build_units(corpus, [{"text": "Verla", "record_ids": ["a", "b"]}])
+
     def test_empty_lexical_unit_rejected(self):
         corpus = {"records": [
             {"id": "1", "language": "ca", "part": "Voz 1", "source": "score",
