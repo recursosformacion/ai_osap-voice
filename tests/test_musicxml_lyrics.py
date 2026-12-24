@@ -18,7 +18,7 @@ XML = """<?xml version="1.0" encoding="UTF-8"?>
           <syllabic>end</syllabic><text>tre</text>
           <elision> </elision><syllabic>begin</syllabic><text>es</text>
           <elision> </elision><syllabic>single</syllabic><text>a</text>
-          <extend type="start"/>
+          <end-line/><extend type="start"/>
         </lyric>
         <lyric number="2"><syllabic>single</syllabic><text>three</text></lyric>
       </note>
@@ -44,6 +44,9 @@ class MusicXmlLyricsTests(unittest.TestCase):
         self.assertEqual(payload["text"], "tre‿es‿a")
         self.assertTrue(payload["is_elision"])
         self.assertTrue(payload["has_extend"])
+        self.assertIn("end-line", payload["lyric_children"])
+        self.assertEqual(payload["lyric_markup"][-2]["tag"], "end-line")
+        self.assertEqual(payload["lyric_markup"][-1]["attributes"], {"type": "start"})
         self.assertEqual([x["text"] for x in payload["lyric_fragments"]], ["tre", "es", "a"])
         self.assertEqual([x["syllabic"] for x in payload["lyric_fragments"]],
                          ["end", "begin", "single"])
