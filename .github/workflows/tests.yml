@@ -49,4 +49,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: epitran-catalan-review
-          path: build/g2p/epitran-ca.json
+          path: |
+            build/g2p/epitran-ca.json
+            build/g2p/lexical-review-queue.json
