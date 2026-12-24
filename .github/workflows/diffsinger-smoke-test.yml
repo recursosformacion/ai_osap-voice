@@ -82,7 +82,7 @@ jobs:
           for lang in ("ca", "en"):
               for bpm in (90, 70):
                   base = Path(f"build/voz1-{lang}-{bpm}")
-                  report = json.loads(Path(str(base) + "-hinted.report.json").read_text())
+                  report = json.loads(Path(str(base) + "-hinted.ou-score.report.json").read_text())
                   score = json.loads(Path(str(base) + "-hinted.ou-score.json").read_text())
                   phon = json.loads(Path(str(base) + "-hinted.phonemize.json").read_text())
                   if report["applied_word_count"] < 1 or report["skipped_word_count"]:
@@ -168,10 +168,10 @@ jobs:
             build/voz1-ca-70-hinted.ou-score.json
             build/voz1-en-90-hinted.ou-score.json
             build/voz1-en-70-hinted.ou-score.json
-            build/voz1-ca-90-hinted.report.json
-            build/voz1-ca-70-hinted.report.json
-            build/voz1-en-90-hinted.report.json
-            build/voz1-en-70-hinted.report.json
+            build/voz1-ca-90-hinted.ou-score.report.json
+            build/voz1-ca-70-hinted.ou-score.report.json
+            build/voz1-en-90-hinted.ou-score.report.json
+            build/voz1-en-70-hinted.ou-score.report.json
             build/voz1-ca-90-hinted.phonemize.json
             build/voz1-ca-70-hinted.phonemize.json
             build/voz1-en-90-hinted.phonemize.json
