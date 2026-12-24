@@ -9,6 +9,7 @@ class G2PCorpusTests(unittest.TestCase):
         corpus = build_corpus([{
             "source": "sample.musicxml",
             "language": "ca",
+            "lyric_number": 3,
             "part": {"number": 1, "name": "Voz 1"},
             "words": [{
                 "id": "w0001", "text": "cantada",
@@ -26,6 +27,7 @@ class G2PCorpusTests(unittest.TestCase):
         }])
         record = corpus["records"][0]
         self.assertEqual(record["text"], "cantada")
+        self.assertEqual(record["lyric_number"], 3)
         self.assertEqual(record["measure_numbers"], [2, 3])
         self.assertEqual(record["event_indices"], [3, 4])
         self.assertTrue(record["syllables"][1]["is_elision"])
