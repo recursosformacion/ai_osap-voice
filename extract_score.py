@@ -134,7 +134,8 @@ def list_parts(path: Path) -> list[dict[str, Any]]:
 
 def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
             bpm: float | None = None, first_measure: int | None = None,
-            measure_count: int | None = None, language: str | None = None,\n            lyrics_audit: dict[str, Any] | None = None) -> dict[str, Any]:
+            measure_count: int | None = None, language: str | None = None,
+            lyrics_audit: dict[str, Any] | None = None) -> dict[str, Any]:
     score = converter.parse(str(path))
     parts = list(score.parts)
     if not parts:
