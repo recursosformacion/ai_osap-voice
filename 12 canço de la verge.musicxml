@@ -41,25 +41,25 @@
     <credit-words default-x="1290" default-y="1720" font-size="11" justify="right" valign="top">Editorial BOl LEAU Pau Casals</credit-words>
   </credit>
   <part-list>
-    <score-part id="P1f04588624311301c60339f97d7084ae">
+    <score-part id="Pd8fa19a2560ab5e05a25023430b488e5">
       <part-name>Voz 1</part-name>
       <part-abbreviation>V1</part-abbreviation>
     </score-part>
-    <score-part id="P2e9d0e19a409f2c8ca4be9ed4df26986">
+    <score-part id="P0854856175f74752b7adbf201bbb51a9">
       <part-name>Voz 2</part-name>
       <part-abbreviation>V2</part-abbreviation>
     </score-part>
-    <score-part id="Paf2b8ad4593008dfbabc5168e02f2332">
+    <score-part id="P2483c6e4f70cfb16ca4fc84ce6f446d6">
       <part-name>Teclado (MD)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
-    <score-part id="Pab8d50aacd416750aea48f01d05a623b">
+    <score-part id="P683c660849551b0d3b374d7320572b13">
       <part-name>Teclado (MI)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P1f04588624311301c60339f97d7084ae">
+  <part id="Pd8fa19a2560ab5e05a25023430b488e5">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -78,17 +78,17 @@
       </attributes>
       <direction>
         <direction-type>
-          <words default-y="45" font-weight="bold">Josep Ma Rovira Poco andante</words>
+          <words default-y="45" font-weight="bold">Poco andante Tots * = ca. 54)</words>
         </direction-type>
       </direction>
       <direction>
         <direction-type>
           <metronome parentheses="no">
             <beat-unit>quarter</beat-unit>
-            <per-minute>64</per-minute>
+            <per-minute>54</per-minute>
           </metronome>
         </direction-type>
-        <sound tempo="64" />
+        <sound tempo="54" />
       </direction>
       <note>
         <pitch>
@@ -102,7 +102,7 @@
           <text>Vos</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Ris</text>
         </lyric>
       </note>
@@ -116,12 +116,9 @@
         <lyric name="1" number="1">
           <syllabic>end</syllabic>
           <text>tre</text>
-          <elision> </elision>
-          <syllabic>begin</syllabic>
-          <text>al</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -133,8 +130,8 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>end</syllabic>
-          <text>tao</text>
+          <syllabic>begin</syllabic>
+          <text>al tao</text>
         </lyric>
       </note>
       <note>
@@ -145,7 +142,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>lo</text>
         </lyric>
         <lyric name="2" number="2">
@@ -183,11 +180,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>te</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>In</text>
         </lyric>
       </note>
@@ -199,11 +196,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>middle</syllabic>
           <text>cla</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>cense</text>
         </lyric>
       </note>
@@ -215,7 +212,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>rors</text>
         </lyric>
         <lyric name="2" number="2">
@@ -231,7 +228,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>d'al</text>
         </lyric>
         <lyric name="2" number="2">
@@ -250,11 +247,11 @@
         <duration>10080</duration>
         <type>quarter</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>middle</syllabic>
           <text>ba</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>al</text>
         </lyric>
       </note>
@@ -269,11 +266,11 @@
           <fermata type="inverted" />
         </notations>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>da,</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>tar,</text>
         </lyric>
       </note>
@@ -288,11 +285,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Vos</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Sothy</text>
         </lyric>
       </note>
@@ -304,8 +301,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>tre</text>
+          <elision> </elision>
+          <syllabic>begin</syllabic>
+          <text>es</text>
         </lyric>
       </note>
       <note>
@@ -316,11 +316,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
-          <text>es guard</text>
+          <syllabic>end</syllabic>
+          <text>guard</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>middle</syllabic>
           <text>lov</text>
         </lyric>
       </note>
@@ -336,7 +336,7 @@
           <text>se</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -473,7 +473,7 @@
           <text>nos</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>will</text>
         </lyric>
       </note>
@@ -485,7 +485,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>pro</text>
         </lyric>
       </note>
@@ -497,7 +497,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>vi</text>
         </lyric>
         <lyric name="2" number="2">
@@ -924,7 +924,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Can</text>
         </lyric>
         <lyric name="2" number="2">
@@ -940,7 +940,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ten</text>
         </lyric>
         <lyric name="2" number="2">
@@ -1015,7 +1015,7 @@
           <text>co</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Lead</text>
         </lyric>
       </note>
@@ -1031,7 +1031,7 @@
           <text>ro</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -1256,7 +1256,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>tro</text>
         </lyric>
         <lyric name="2" number="2">
@@ -1272,7 +1272,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>bem</text>
         </lyric>
         <lyric name="2" number="2">
@@ -1353,11 +1353,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Re</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Gen</text>
         </lyric>
       </note>
@@ -1369,11 +1369,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>cer</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>tle</text>
         </lyric>
       </note>
@@ -1503,11 +1503,11 @@
         <duration>10080</duration>
         <type>quarter</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>da.</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>er,</text>
         </lyric>
       </note>
@@ -1526,7 +1526,7 @@
           <text>pa</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Ref</text>
         </lyric>
       </note>
@@ -1542,7 +1542,7 @@
           <text>ra</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>uge</text>
         </lyric>
       </note>
@@ -1612,7 +1612,7 @@
           <text>de</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Call</text>
         </lyric>
       </note>
@@ -1624,11 +1624,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Ia</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>middle</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -1640,11 +1640,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>begin</syllabic>
+          <syllabic>middle</syllabic>
           <text>ni</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>to</text>
         </lyric>
       </note>
@@ -1656,7 +1656,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ma</text>
         </lyric>
       </note>
@@ -1696,7 +1696,7 @@
     </measure>
   </part>
   <!--=========================== Part 2 ===========================-->
-  <part id="P2e9d0e19a409f2c8ca4be9ed4df26986">
+  <part id="P0854856175f74752b7adbf201bbb51a9">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <print>
@@ -2044,7 +2044,7 @@
           <text>pre</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>of</text>
         </lyric>
       </note>
@@ -2059,7 +2059,7 @@
         <duration>20160</duration>
         <type>half</type>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>joy.</text>
         </lyric>
       </note>
@@ -2171,7 +2171,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Can</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2187,7 +2187,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ten</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2249,7 +2249,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Lead</text>
         </lyric>
       </note>
@@ -2265,7 +2265,7 @@
           <text>ro</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -2375,7 +2375,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>els</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2439,7 +2439,7 @@
           <text>del</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>with</text>
         </lyric>
       </note>
@@ -2473,7 +2473,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>tro</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2489,7 +2489,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>bem</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2575,11 +2575,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Re</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Gen</text>
         </lyric>
       </note>
@@ -2591,11 +2591,11 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>cer</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>tle</text>
         </lyric>
       </note>
@@ -2708,7 +2708,7 @@
           <text>vi</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>ev</text>
         </lyric>
       </note>
@@ -2724,7 +2724,7 @@
           <text>da.</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>er,</text>
         </lyric>
       </note>
@@ -2827,7 +2827,7 @@
           <text>de</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>Call</text>
         </lyric>
       </note>
@@ -2845,7 +2845,7 @@
           <text>la</text>
         </lyric>
         <lyric name="2" number="2">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ing</text>
         </lyric>
       </note>
@@ -2857,7 +2857,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>end</syllabic>
           <text>ni</text>
         </lyric>
         <lyric name="2" number="2">
@@ -2929,7 +2929,7 @@
     </measure>
   </part>
   <!--=========================== Part 3 ===========================-->
-  <part id="Paf2b8ad4593008dfbabc5168e02f2332">
+  <part id="P2483c6e4f70cfb16ca4fc84ce6f446d6">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -4851,7 +4851,7 @@
     </measure>
   </part>
   <!--=========================== Part 4 ===========================-->
-  <part id="Pab8d50aacd416750aea48f01d05a623b">
+  <part id="P683c660849551b0d3b374d7320572b13">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
