@@ -37,6 +37,15 @@ jobs:
       - name: Check candidate output
         run: |
           python -c "import json; d=json.load(open('build/g2p/epitran-ca.json',encoding='utf-8')); assert d['records']; assert any(r['candidate_ipa'] for r in d['records']); print('Occurrences:',len(d['records']),'errors:',sum(bool(r['error']) for r in d['records']))"
+      - name: Print candidate pronunciations for review
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/g2p/epitran-ca.json", encoding="utf-8"))
+          print("Provider:", d["provider"])
+          for r in d["records"]:
+              print(r["part"], r["measure_numbers"], r["text"], "=>", r["candidate_ipa"])
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: epitran-catalan-review
