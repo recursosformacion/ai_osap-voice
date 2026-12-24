@@ -41,25 +41,25 @@
     <credit-words default-x="1290" default-y="1720" font-size="11" justify="right" valign="top">Editorial BOl LEAU Pau Casals</credit-words>
   </credit>
   <part-list>
-    <score-part id="Pcbec8ed32ccf79ff03f2cb5f718aae58">
+    <score-part id="Pf1750ecae0ecd55b34cb80d2a1c1b4e4">
       <part-name>Voz 1</part-name>
       <part-abbreviation>V1</part-abbreviation>
     </score-part>
-    <score-part id="P8ca0e467a3018a91f9c0348e3510c2e8">
+    <score-part id="P14c3ce0a95e180e628ce8d2d1e8f14bb">
       <part-name>Voz 2</part-name>
       <part-abbreviation>V2</part-abbreviation>
     </score-part>
-    <score-part id="P6abe21e5868d050a28aadd90007c987f">
+    <score-part id="P6a3480ec4fb264ee8b4c8bc4277b079b">
       <part-name>Teclado (MD)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
-    <score-part id="P0d5d6e06b1ed5f00c75cdfbf7a1697c0">
+    <score-part id="Pb6bf462229c218ef728b102d199466a8">
       <part-name>Teclado (MI)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="Pcbec8ed32ccf79ff03f2cb5f718aae58">
+  <part id="Pf1750ecae0ecd55b34cb80d2a1c1b4e4">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -1421,6 +1421,9 @@
         <dot />
         <stem>down</stem>
         <beam number="1">begin</beam>
+        <notations>
+          <slur number="1" type="start" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -1433,6 +1436,9 @@
         <stem>down</stem>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <slur number="1" type="stop" />
+        </notations>
       </note>
       <note print-object="no" print-spacing="yes">
         <rest />
@@ -2299,7 +2305,7 @@
     </measure>
   </part>
   <!--=========================== Part 2 ===========================-->
-  <part id="P8ca0e467a3018a91f9c0348e3510c2e8">
+  <part id="P14c3ce0a95e180e628ce8d2d1e8f14bb">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <print>
@@ -3308,6 +3314,9 @@
         <type>16th</type>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <slur number="2" type="start" />
+        </notations>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
           <text>mins.</text>
@@ -3334,6 +3343,9 @@
         <type>16th</type>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <slur number="2" type="stop" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -4050,6 +4062,9 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
+        <notations>
+          <slur number="3" type="start" />
+        </notations>
         <lyric name="1" number="1">
           <syllabic>single</syllabic>
           <text>mi</text>
@@ -4077,6 +4092,9 @@
         </pitch>
         <duration>10080</duration>
         <type>quarter</type>
+        <notations>
+          <slur number="3" type="stop" />
+        </notations>
       </note>
       <direction placement="below">
         <direction-type>
@@ -4117,7 +4135,7 @@
     </measure>
   </part>
   <!--=========================== Part 3 ===========================-->
-  <part id="P6abe21e5868d050a28aadd90007c987f">
+  <part id="P6a3480ec4fb264ee8b4c8bc4277b079b">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -6039,7 +6057,7 @@
     </measure>
   </part>
   <!--=========================== Part 4 ===========================-->
-  <part id="P0d5d6e06b1ed5f00c75cdfbf7a1697c0">
+  <part id="Pb6bf462229c218ef728b102d199466a8">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
