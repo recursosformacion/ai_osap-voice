@@ -40,7 +40,7 @@ def select_phonemizer(payload: Any, language: str) -> str:
     raw_aliases = aliases.get(language)
     if not raw_aliases:
         raise ValueError(f"Unsupported language code: {language}")
-    wanted = tuple(re.sub(r"[^a-z]", "", value.casefold()) for value in raw_aliases)
+    wanted = tuple(re.sub(r"[^a-z0-9+]", "", value.casefold()) for value in raw_aliases)
     items = _phonemizer_items(payload)
     exact = []
     approximate = []
@@ -52,7 +52,7 @@ def select_phonemizer(payload: Any, language: str) -> str:
             str(item.get("name") or ""),
             identifier,
         ]
-        normalized = [re.sub(r"[^a-z]", "", value.casefold()) for value in fields]
+        normalized = [re.sub(r"[^a-z0-9+]", "", value.casefold()) for value in fields]
         if normalized[0] in wanted or normalized[1] in wanted:
             exact.append(identifier)
         elif any(any(alias.replace(" ", "") in value for alias in wanted[1:])
