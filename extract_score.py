@@ -166,9 +166,16 @@ def extract(path: Path, part_choice: str = "1", lyric_number: int = 1,
             "lyrics_audit", lyrics_audit.get("lyrics_audit", lyrics_audit)
         )
         for part_audit in audit_summary.get("by_part", []):
-            if int(part_audit.get("part_index", -1)) == part_number:
+            audit_name = str(part_audit.get("part_name") or "").casefold()
+            selected_name = str(part.partName or "").casefold()
+            if audit_name:
+                part_matches = audit_name == selected_name
+            else:
+                part_matches = int(part_audit.get("part_index", -1)) == part_number
+            if part_matches:
                 for measure_audit in part_audit.get("measures", []):
-                    if int(measure_audit.get("verse", lyric_number)) == lyric_number:
+                    verse = measure_audit.get("verse")
+                    if verse is None or int(verse) == lyric_number:
                         audit_by_measure[int(measure_audit["measure"])] = measure_audit
 
     flat_part = part.flatten()
