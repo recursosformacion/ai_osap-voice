@@ -175,3 +175,26 @@ python evaluate_g2p_ca.py build/g2p/g2p-review.json --out build/g2p/epitran-ca.j
 El informe independiente contiene las ocurrencias catalanas, el IPA candidato, el proveedor y versión, y los errores si los hubiera. No modifica el corpus ni aprueba pronunciaciones. La transcripción de una palabra aislada no resuelve el contexto, el dialecto ni la alineación con las sílabas musicales. La revisión sigue pendiente.
 
 GitHub Actions ejecuta esta prueba con la partitura real y publica el informe como artefacto `epitran-catalan-review`. La prueba verifica que hay candidatos, no su calidad lingüística. La versión instalada en CI se registra en el informe; aún no se fija como dependencia de producción.
+
+
+### Evaluación sobre palabras revisadas
+
+La evaluación anterior de Epitran sobre los registros originales sigue disponible, pero cada registro se considera un token de partitura y exige revisión léxica. Para no transcribir sílabas sueltas como si fueran palabras, se puede proporcionar un archivo JSON con agrupaciones explícitas. Cada grupo indica la palabra confirmada y los IDs consecutivos de los registros que la forman:
+
+```json
+[
+  {
+    "text": "Verge",
+    "record_ids": ["g2p-00001", "g2p-00002"]
+  }
+]
+```
+
+Primero se construyen y revisan las agrupaciones con `review_lexical_units.py`; después se evalúan las palabras completas:
+
+```powershell
+python review_lexical_units.py build/g2p/g2p-review.json build/g2p/lexical-groups.json --out build/g2p/lexical-units.json
+python evaluate_g2p_ca.py build/g2p/g2p-review.json --groups build/g2p/lexical-groups.json --out build/g2p/epitran-ca-lexical.json
+```
+
+La evaluación nueva conserva los registros de sílabas, sus referencias musicales y las pronunciaciones manuales disponibles. La salida de Epitran sigue siendo solo una candidata: tanto la revisión lingüística como la alineación IPA-sílaba permanecen pendientes. No se agrupan automáticamente tokens ni se aprueba ninguna pronunciación.
