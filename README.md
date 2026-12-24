@@ -269,14 +269,14 @@ La voz CHiAKi tiene inglés entre sus idiomas entrenados; catalán se construye 
 
 La primera prueba colocaba cada sílaba MusicXML como si fuera una palabra independiente. Por ejemplo, una palabra inglesa dividida entre varias notas llegaba al fonemizador como dos entradas separadas. Aunque los fonemas fueran técnicamente válidos, se perdía el contexto léxico y la unión natural de la palabra.
 
-El exportador ahora utiliza \`prepared.words\`: coloca la palabra completa en la primera nota de su grupo silábico y \`+\` en las notas siguientes. Es el modo de entrada recomendado por OpenUtau-Chiaki para palabras de varias sílabas. Las notas y sus alturas/duraciones se conservan; no se cambia la partitura. Las palabras incompletas por comenzar o terminar un fragmento se mantienen en modo silábico y quedan advertidas. Las elisiones que asignan dos palabras a una misma nota siguen bloqueadas salvo experimento explícito.
+El exportador identifica grupos \`begin/middle/end\` confirmados, pero no trata un token \`single\` como una palabra completa por defecto. Para conservar una nota por sílaba y, a la vez, dar contexto léxico al fonemizador, \`apply_phoneme_hints.py\` obtiene primero los fonemas de la palabra completa y los redistribuye entre las notas silábicas mediante núcleos vocálicos y una heurística de ataque. Si el número de núcleos no coincide con las sílabas de la partitura, no fuerza la división y deja el token original. Las palabras incompletas y las elisiones ambiguas tampoco se reconstruyen automáticamente. Los resultados de la redistribución son diagnósticos y requieren revisión auditiva.
 
 ### Comparación de inteligibilidad
 
-El flujo de GitHub Actions prepara Voz 1 con fragmentos sin elisiones y con agrupaciones MusicXML explícitas: catalán en los compases 27–28 (Recer) e inglés en los compases 19–21 (Leading). Genera cuatro WAV: agrupación léxica a 90 BPM y a 70 BPM para cada idioma. Así se puede comparar el efecto del agrupamiento y el de dar más tiempo a la articulación sin cambiar la voz, los fonemizadores ni los parámetros recomendados de inferencia.
+El flujo de GitHub Actions prepara Voz 1 con fragmentos sin elisiones y grupos MusicXML explícitos: catalán en los compases 27–28 (Recer) e inglés en los compases 19–21 (Leading). Compara la entrada silábica normal a 90 BPM con la entrada silábica enriquecida con fonemas de palabra a 90 y 70 BPM. Las alturas, el ritmo escrito y los parámetros de inferencia se mantienen; solo cambia la información fonética y el tempo de la comparación lenta.
 
 Se publican como artefacto los WAV, los proyectos \`.ustx\`, los mapas de fonemas y los informes. La comprobación automática detecta errores de fonemización y valida los WAV; no puede medir por sí sola si una persona entiende la letra. La valoración auditiva sigue siendo necesaria, especialmente para catalán.
 
-Para comparar con el modo anterior, el exportador conserva \`--syllable-level\`. El comportamiento normal ahora es palabra completa en la primera nota y \`+\` en las siguientes.
+El modo \`--syllable-level\` sigue disponible como referencia. El modo enriquecido mantiene la sílaba escrita en cada nota y añade una pista fonética explícita para el fonemizador.
 
 El exportador conserva métrica, tempo, alturas, duraciones, silencios, continuaciones melismáticas y ligaduras. No inventa palabras para grupos incompletos ni fuerza una pronunciación dudosa en las elisiones. La prioridad de esta fase es conseguir una voz inteligible antes de ampliar a Voz 2, frases largas, elisiones y mezcla con acompañamiento.
