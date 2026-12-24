@@ -95,6 +95,13 @@ class PrepareLyricsTests(unittest.TestCase):
                          result["words"][1]["syllable_ids"][0])
         self.assertEqual(result["words"][0]["event_indices"], [0, 1])
         self.assertEqual(result["words"][1]["event_indices"], [1, 2])
+        left_component = result["words"][0]["syllable_components"][-1]
+        right_component = result["words"][1]["syllable_components"][0]
+        self.assertEqual(left_component["text"], "tre")
+        self.assertEqual(right_component["text"], "es")
+        self.assertEqual(left_component["syllable_id"], right_component["syllable_id"])
+        self.assertEqual(left_component["musical_syllable_text"], "tre‿es")
+        self.assertTrue(left_component["is_elision"])
 
     def test_plain_space_does_not_create_an_elision(self):
         result = prepare(self.source([event("foo bar,", "single")]))
