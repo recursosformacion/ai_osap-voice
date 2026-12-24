@@ -74,6 +74,11 @@ def _lyric_payload(note_node: ET.Element, lyric_number: int) -> dict[str, Any] |
         "is_elision": is_elision,
         "has_extend": any(_tag(child) == "extend" for child in lyric),
         "lyric_children": [_tag(child) for child in lyric],
+        "lyric_markup": [
+            {"tag": _tag(child), "text": child.text, "attributes": dict(child.attrib)}
+            for child in lyric
+        ],
+        "lyric_attributes": dict(lyric.attrib),
     }
 
 def read_part_lyrics(path: Path, part_index: int, lyric_number: int) -> dict[tuple[int, float, float, int | None], list[dict[str, Any]]]:
