@@ -17,6 +17,7 @@ def build_units(corpus, groups):
             record.get("language"),
             record.get("part"),
             record.get("source"),
+            record.get("lyric_number"),
         )
         positions_by_stream.setdefault(stream_key, []).append(record["id"])
 
@@ -41,7 +42,7 @@ def build_units(corpus, groups):
             for record in items
         }
         if len(stream_keys) != 1:
-            raise ValueError("Group must belong to one language, part and source")
+            raise ValueError("Group must belong to one language, part, source and lyric number")
 
         stream_key = next(iter(stream_keys))
         positions = [position_by_id[record_id] for record_id in ids]
@@ -64,6 +65,7 @@ def build_units(corpus, groups):
             "text": text.strip(),
             "record_ids": ids,
             "language": items[0]["language"],
+            "lyric_number": items[0].get("lyric_number"),
             "part": items[0]["part"],
             "source": items[0]["source"],
             "syllables": syllables,
