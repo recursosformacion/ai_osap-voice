@@ -51,4 +51,5 @@ jobs:
           name: epitran-catalan-review
           path: |
             build/g2p/epitran-ca.json
+            build/g2p/g2p-review.json
             build/g2p/lexical-review-queue.json
