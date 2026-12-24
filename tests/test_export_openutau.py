@@ -77,6 +77,34 @@ class ExportOpenUtauTests(unittest.TestCase):
             {"lyric": "Ah", "tone": 60, "duration": 960}
         ])
 
+    def test_exports_complete_word_on_first_syllable_and_plus_on_following_notes(self):
+        extracted, prepared = sample()
+        prepared["words"] = [{
+            "text": "Singing", "event_indices": [0, 1], "complete": True,
+        }]
+        score, report = build_score(
+            extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
+        )
+        self.assertEqual(score["notes"], [
+            {"lyric": "Singing", "tone": 60, "duration": 480},
+            {"lyric": "+", "tone": 62, "duration": 240},
+            {"lyric": "+", "tone": 64, "duration": 240},
+            {"rest": 480},
+        ])
+        self.assertEqual(report["lyric_rendering"], "word_level")
+
+    def test_incomplete_word_falls_back_to_score_syllables(self):
+        extracted, prepared = sample()
+        prepared["words"] = [{
+            "text": "inging", "event_indices": [0, 1], "complete": False,
+        }]
+        score, report = build_score(
+            extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
+        )
+        self.assertEqual(score["notes"][0]["lyric"], "Sing")
+        self.assertEqual(score["notes"][1]["lyric"], "ing")
+        self.assertTrue(any("Incomplete MusicXML word" in item for item in report["warnings"]))
+
     def test_refuses_multi_component_elision_by_default(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
