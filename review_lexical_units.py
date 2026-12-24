@@ -38,12 +38,13 @@ def build_units(corpus, groups):
 
         items = [records[record_id] for record_id in ids]
         stream_keys = {
-            (record.get("language"), record.get("part"), record.get("source"))
+            (record.get("language"), record.get("part"), record.get("source"),
+             record.get("lyric_number"))
             for record in items
         }
-        stream_key = next(iter(stream_keys))
         if len(stream_keys) != 1:
             raise ValueError("Group must belong to one language, part and source (and lyric number)")
+        stream_key = next(iter(stream_keys))
 
         positions = [position_by_id[record_id] for record_id in ids]
         if positions != sorted(positions):
