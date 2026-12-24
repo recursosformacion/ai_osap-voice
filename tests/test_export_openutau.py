@@ -125,8 +125,8 @@ class ExportOpenUtauTests(unittest.TestCase):
     def test_refuses_multi_component_elision_by_default(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
-            {"text": "tre", "syllabic": "end"},
-            {"text": "al", "syllabic": "begin"},
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "al", "syllabic": "begin", "separator_before": "elision"},
         ]
         with self.assertRaisesRegex(ValueError, "Elision"):
             build_score(extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer")
