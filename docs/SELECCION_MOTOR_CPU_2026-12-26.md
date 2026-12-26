@@ -140,3 +140,42 @@ Una voz solo podrá ser candidata de producción cuando se hayan verificado conj
 - rendimiento medido en CPU;
 - licencia del motor, modelo acústico, vocoder, datos y voicebank;
 - autorización suficiente para el uso concreto en el servicio web gratuito de Voice.
+
+## Resultado de la primera prueba real de Kuroki (26-12-2026)
+
+Se ha descargado el archivo oficial `Kuroki Kasori DS nJ-0.2.1 β` desde el enlace del autor. El RAR5 ocupa 490,626,926 bytes y 7-Zip valida sus 66 archivos íntegramente. No se conserva ni se publica el banco en el repositorio ni en los artefactos de CI.
+
+### Compatibilidad confirmada
+
+- OpenUtau-Chiaki CLI v1.4.0 carga los dos complementos `DiffSingerNJokisPhonemizer.dll` y `DiffSingerNJokisBasePhonemizer.dll`.
+- El inventario del modelo declara exclusivamente los idiomas `en`, `es`, `fr`, `ja` y `pt`. **No declara catalán.**
+- El fonemizador nJokis devuelve idioma `es` y procesa sin errores las vocales `a/e/i/o/u` y las sílabas `ma/me/mi/mo/mu/la/le/li/lo/lu`.
+- El modelo acústico es `nJokis_AC_102.onnx`, sample rate 44.1 kHz, hop size 512, con pitch/duration/variance auxiliares.
+- Para el primer render se instaló el vocoder que el banco declara: `nsf_hifigan_44.1k_hop512_128bin_2024.02`. El CLI tuvo que recibirlo en la carpeta `dsvocoder` del singer para resolverlo en el entorno aislado.
+- Render completado en **CPU**, con 20 pasos acústicos, 40 de variación, 10 de pitch, seed 1 y pitch untuned. WAV mono PCM 16-bit, 44.1 kHz, 14.50 segundos, 1,278,732 bytes.
+- El análisis automático de las cinco notas sostenidas encuentra F0 mediana aproximada de 261, 293, 330, 349 y 393 Hz, coherente con las alturas MIDI solicitadas. Esto acredita estabilidad de altura en la prueba, no calidad tímbrica.
+
+### Artefacto de prueba
+
+Workflow: `Kuroki nJokis voicebank preflight (CPU)`, ejecución `51941977345`, artefacto `17909632703`. Contiene solo el WAV de diagnóstico, el proyecto USTX y el informe de fonemización; no contiene el banco ni el vocoder.
+
+Fragmentos de escucha:
+- 0:00–0:06 del WAV sin silencio inicial: vocales sostenidas A, E, I, O, U, una nota por vocal.
+- 0:06–0:09: MA, ME, MI, MO, MU.
+- 0:09–0:12: LA, LE, LI, LO, LU.
+
+La evaluación auditiva humana sigue pendiente. No se declara todavía que el timbre sea agradable ni que la voz sea adecuada para coro.
+
+### Restricciones para producción
+
+El vocoder NSF-HiFiGAN 2024.02 también está publicado bajo CC BY-NC-SA 4.0. Tanto ese vocoder como las condiciones de nJokis impiden tratar esta prueba como autorización de despliegue. El banco queda validado técnicamente para una prueba no comercial en CPU, pero **no se incorporará a Voice** hasta obtener autorización escrita suficiente y resolver la licencia del vocoder. La versión gratuita de Voice no convierte automáticamente cualquier uso web en uso personal o no comercial.
+
+### Próximo paso de evaluación
+
+Escuchar el WAV de diagnóstico y valorar, por separado:
+1. si las cinco vocales se distinguen acústicamente y mantienen un timbre estable;
+2. si las consonantes M y L se articulan sin golpes, cortes ni ruido;
+3. si la voz suena cantada y no hablada o sintetizada de forma metálica;
+4. si el timbre puede funcionar en una línea coral.
+
+Solo si la voz supera esa escucha se prepara una frase española breve y, después, una prueba catalana basada en el inventario real de fonemas. Como el modelo no declara `ca`, la adaptación catalana se considera experimental y no se inferirá calidad catalana a partir del fonemizador.
