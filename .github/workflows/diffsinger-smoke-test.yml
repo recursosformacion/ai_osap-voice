@@ -71,7 +71,7 @@ jobs:
               part, lyric, measure, expected_csv = line.split("\t")
               expected = expected_csv.split(",")
               base = root / f"p{part}-l{lyric}-m{measure}"
-              report = json.loads(base.with_suffix(".report.json").read_text())
+              report = json.loads(base.with_suffix(".ou-score.report.json").read_text())
               score = json.loads(base.with_suffix(".ou-score.json").read_text())
               phon = json.loads(base.with_suffix(".phonemize.json").read_text())
               if report.get("elision_policy") != "experimental_merge":
