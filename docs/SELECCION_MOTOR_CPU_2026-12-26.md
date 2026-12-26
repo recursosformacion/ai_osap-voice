@@ -42,6 +42,10 @@ Condiciones de nJokis Labs (versión publicada el 28-01-2026):
 
 Decisión: candidato prioritario para una prueba local no comercial, pero no incorporarlo ni redistribuirlo en Voice hasta aclarar por escrito con nJokis Labs que autorizan el uso en un servicio web gratuito y las condiciones exactas de descarga/almacenamiento de los pesos.
 
+Un hallazgo lingüístico favorable: el inventario fonético público de nJokis incluye símbolos para varios sonidos relevantes del catalán central, entre ellos `L` (/ʎ/), `nJ` (/ɲ/), `sh` (/ʃ/), `zh` (/ʒ/), `ch` (/t͡ʃ/) y `ax` (/ə/). También incluye `lh` como sonido lateral adicional. Esto hace que merezca una prueba de cobertura catalana, pero **no demuestra** que el modelo acústico haya sido entrenado para cantar catalán ni que el fonemizador instalado acepte todos esos símbolos en esa lengua. La correspondencia debe validarse con el banco real y con ejemplos de catalán central; no se introducirán sustituciones fonéticas por intuición.
+
+Fuente del inventario: https://github.com/nJokisLabs/nJokis-Diffsinger/blob/main/nJokis_fonemas.md
+
 Fuentes:
 - https://njokis-labs.carrd.co/
 - https://kasoriprojectsynth.wixsite.com/kasoriproject/diffsingernjokis
