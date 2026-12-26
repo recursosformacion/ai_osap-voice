@@ -154,6 +154,27 @@ class ExportOpenUtauTests(unittest.TestCase):
         self.assertEqual(report["elision_policy"], "experimental_merge")
         self.assertTrue(report["warnings"])
 
+    def test_word_group_cannot_bypass_elision_guard(self):
+        extracted, prepared = sample()
+        prepared["syllables"][0]["lyric_fragments"] = [
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "al", "syllabic": "begin", "separator_before": "elision"},
+        ]
+        prepared["words"] = [{
+            "text": "altre", "event_indices": [0, 1], "complete": True,
+            "segmentation_source": "musicxml_syllabic",
+        }]
+        with self.assertRaisesRegex(ValueError, "Elision"):
+            build_score(extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer")
+        score, report = build_score(
+            extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",
+            allow_unverified_elisions=True,
+        )
+        self.assertEqual(score["notes"][0]["lyric"], "treal")
+        self.assertEqual(score["notes"][1]["lyric"], "ing")
+        self.assertEqual(report["word_group_count"], 0)
+        self.assertEqual(report["word_groups"], [])
+
     def test_selects_language_specific_phonemizer(self):
         payload = {"phonemizers": [
             {"id": "OpenUtau.Core.DiffSinger.DiffSingerEnglishPhonemizer",
