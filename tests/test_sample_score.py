@@ -54,6 +54,35 @@ class SampleScoreTests(unittest.TestCase):
         self.assertTrue(any("Experimental elision" in w for w in report["warnings"]))
         self.assertTrue(score["notes"])
 
+    def test_all_nine_real_elisions_are_preserved_as_single_note_events(self):
+        cases = (("1", 1), ("2", 1), ("1", 3), ("2", 3))
+        total_elisions = 0
+        for part_number, lyric_number in cases:
+            extracted = extract_score.extract(
+                SAMPLE, part_choice=part_number, lyric_number=lyric_number,
+                bpm=90, language="ca",
+            )
+            prepared = prepare(extracted)
+            elisions = [
+                item for item in prepared["syllables"]
+                if item["is_elision"]
+            ]
+            total_elisions += len(elisions)
+            score, report = build_score(
+                extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",
+                allow_unverified_elisions=True,
+            )
+            self.assertEqual(report["elision_policy"], "experimental_merge")
+            for item in elisions:
+                event_index = item["event_index"]
+                self.assertEqual(
+                    sum(1 for entry in report["events"]
+                        if entry["event_index"] == event_index
+                        and entry["kind"] == "lyric"),
+                    1,
+                )
+        self.assertEqual(total_elisions, 9)
+
     def test_both_languages_extract_for_both_vocal_parts(self):
         for part_number, first_measure in (("1", 1), ("2", 11)):
             for language, lyric_number in (("ca", 1), ("en", 2)):
