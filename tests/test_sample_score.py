@@ -55,32 +55,40 @@ class SampleScoreTests(unittest.TestCase):
         self.assertTrue(score["notes"])
 
     def test_all_nine_real_elisions_are_preserved_as_single_note_events(self):
-        cases = (("1", 1), ("2", 1), ("1", 3), ("2", 3))
+        cases = (
+            ("1", 1, (1, 5, 11)),
+            ("2", 1, (11,)),
+            ("1", 3, (17, 34)),
+            ("2", 3, (17, 34)),
+        )
         total_elisions = 0
-        for part_number, lyric_number in cases:
-            extracted = extract_score.extract(
-                SAMPLE, part_choice=part_number, lyric_number=lyric_number,
-                bpm=90, language="ca",
-            )
-            prepared = prepare(extracted)
-            elisions = [
-                item for item in prepared["syllables"]
-                if item["is_elision"]
-            ]
-            total_elisions += len(elisions)
-            score, report = build_score(
-                extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",
-                allow_unverified_elisions=True,
-            )
-            self.assertEqual(report["elision_policy"], "experimental_merge")
-            for item in elisions:
-                event_index = item["event_index"]
-                self.assertEqual(
-                    sum(1 for entry in report["events"]
-                        if entry["event_index"] == event_index
-                        and entry["kind"] == "lyric"),
-                    1,
-                )
+        for part_number, lyric_number, measures in cases:
+            for measure in measures:
+                with self.subTest(part=part_number, lyric=lyric_number, measure=measure):
+                    extracted = extract_score.extract(
+                        SAMPLE, part_choice=part_number, lyric_number=lyric_number,
+                        bpm=90, first_measure=measure, measure_count=1,
+                        language="ca",
+                    )
+                    prepared = prepare(extracted)
+                    elisions = [
+                        item for item in prepared["syllables"]
+                        if item["is_elision"]
+                    ]
+                    total_elisions += len(elisions)
+                    score, report = build_score(
+                        extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",
+                        allow_unverified_elisions=True,
+                    )
+                    self.assertEqual(report["elision_policy"], "experimental_merge")
+                    for item in elisions:
+                        event_index = item["event_index"]
+                        self.assertEqual(
+                            sum(1 for entry in report["events"]
+                                if entry["event_index"] == event_index
+                                and entry["kind"] == "lyric"),
+                            1,
+                        )
         self.assertEqual(total_elisions, 9)
 
     def test_both_languages_extract_for_both_vocal_parts(self):
