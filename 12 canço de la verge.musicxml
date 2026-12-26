@@ -8,7 +8,7 @@
   <identification>
     <creator type="composer">Editorial BOl LEAU Pau Casals</creator>
     <encoding>
-      <encoding-date>2026-12-24</encoding-date>
+      <encoding-date>2026-12-26</encoding-date>
       <software>music21 v.10.5.2</software>
       <supports element="beam" type="yes" />
       <supports element="stem" type="yes" />
@@ -41,25 +41,25 @@
     <credit-words default-x="1290" default-y="1720" font-size="11" justify="right" valign="top">Editorial BOl LEAU Pau Casals</credit-words>
   </credit>
   <part-list>
-    <score-part id="P3ed55808288d52080f37cc18944058f4">
+    <score-part id="P0c4fe4a0a4698ad641c07a17d0893452">
       <part-name>Voz 1</part-name>
       <part-abbreviation>V1</part-abbreviation>
     </score-part>
-    <score-part id="P99ac0ca27916de2815bf3889023879ab">
+    <score-part id="Pe9a4e9568006781d0fead32b9e76cc73">
       <part-name>Voz 2</part-name>
       <part-abbreviation>V2</part-abbreviation>
     </score-part>
-    <score-part id="Pce3140015ac38ffb184bb38209d29113">
+    <score-part id="P3ca52b620e22ce50c343b067eb1de3b9">
       <part-name>Teclado (MD)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
-    <score-part id="Pce0b26387e9a6eff9a494cc9db03f500">
+    <score-part id="Pac94ed4bc51c0367c4361fb988593898">
       <part-name>Teclado (MI)</part-name>
       <part-abbreviation>Org.</part-abbreviation>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P3ed55808288d52080f37cc18944058f4">
+  <part id="P0c4fe4a0a4698ad641c07a17d0893452">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -357,6 +357,10 @@
         </pitch>
         <duration>20160</duration>
         <type>half</type>
+        <lyric name="1" number="1">
+          <syllabic>single</syllabic>
+          <text>re</text>
+        </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>care</text>
@@ -527,11 +531,6 @@
           <words font-style="italic">3rd time molto rit.</words>
         </direction-type>
       </direction>
-      <direction placement="above">
-        <direction-type>
-          <words font-style="italic">3rd time Fine</words>
-        </direction-type>
-      </direction>
       <note>
         <pitch>
           <step>D</step>
@@ -548,6 +547,11 @@
           <text>ev</text>
         </lyric>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">3rd time Fine</words>
+        </direction-type>
+      </direction>
       <note>
         <pitch>
           <step>C</step>
@@ -950,7 +954,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <lyric name="1" number="1">
-          <syllabic>single</syllabic>
+          <syllabic>begin</syllabic>
           <text>pre</text>
         </lyric>
         <lyric name="2" number="2">
@@ -972,6 +976,10 @@
         </pitch>
         <duration>20160</duration>
         <type>half</type>
+        <lyric name="1" number="1">
+          <syllabic>end</syllabic>
+          <text>so</text>
+        </lyric>
         <lyric name="2" number="2">
           <syllabic>single</syllabic>
           <text>joy.</text>
@@ -2253,6 +2261,10 @@
         </pitch>
         <duration>20160</duration>
         <type>half</type>
+        <lyric name="1" number="1">
+          <syllabic>single</syllabic>
+          <text>mi</text>
+        </lyric>
         <lyric name="2" number="2">
           <syllabic>begin</syllabic>
           <text>spir</text>
@@ -2308,7 +2320,7 @@
     </measure>
   </part>
   <!--=========================== Part 2 ===========================-->
-  <part id="P99ac0ca27916de2815bf3889023879ab">
+  <part id="Pe9a4e9568006781d0fead32b9e76cc73">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <print>
@@ -4139,7 +4151,7 @@
     </measure>
   </part>
   <!--=========================== Part 3 ===========================-->
-  <part id="Pce3140015ac38ffb184bb38209d29113">
+  <part id="P3ca52b620e22ce50c343b067eb1de3b9">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -6061,7 +6073,7 @@
     </measure>
   </part>
   <!--=========================== Part 4 ===========================-->
-  <part id="Pce0b26387e9a6eff9a494cc9db03f500">
+  <part id="Pac94ed4bc51c0367c4361fb988593898">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
