@@ -262,4 +262,5 @@ jobs:
             build/voz1-en-90-word.phonemize.json
             build/voz1-en-70-word.phonemize.json
             build/phonemizers.json
+            build/elisions/*
             if-no-files-found: warn
