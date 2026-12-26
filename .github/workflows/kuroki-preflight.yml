@@ -26,9 +26,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y 7zip
-          7zz t Kuroki_Kasori_nJokis.rar
+          7z t Kuroki_Kasori_nJokis.rar
           mkdir extracted
-          7zz x -y -oextracted Kuroki_Kasori_nJokis.rar
+          7z x -y -oextracted Kuroki_Kasori_nJokis.rar
           echo "Top-level archive contents:"
           find extracted -maxdepth 3 -type f | sed 's#^extracted/##' | head -100
           echo "Singer configuration files:"
