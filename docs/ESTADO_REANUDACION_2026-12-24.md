@@ -117,3 +117,21 @@ Se considera estable la extracción y trazabilidad de notas/sílabas, no la inte
 - el tratamiento fonético de elisiones sea seguro;
 - existan pruebas auditivas comparables en catalán e inglés y, después, frases más largas;
 - se haya comprobado la calidad de pronunciación sin alterar la música.
+
+
+## Actualización 2026-12-26: independencia del origen y elisiones
+
+La síntesis acepta MusicXML/MXL externos sin exigir PDF ni imagen original.
+OSAP-OMR es un productor opcional; la auditoría de reconocimiento es información
+adicional, no un requisito. No podemos garantizar fidelidad a un original ausente.
+
+Se ha corregido el exportador para que la agrupación de palabras completas no
+pueda saltarse la protección de eventos con varios componentes. Las palabras que
+tocan esos eventos quedan fuera de la agrupación automática. Por defecto se
+rechazan las elisiones; la concatenación experimental requiere autorización
+explícita y sigue sin validar fonéticamente.
+
+Se han añadido pruebas unitarias y de integración sobre el MusicXML real
+`12 canço de la verge.musicxml`. Pendiente: verificar CI y diseñar la realización
+fonética de las elisiones sin inventar ataques ni alterar la duración musical.
+El archivo disponible es MusicXML sin comprimir; no se presupone acceso al original.
