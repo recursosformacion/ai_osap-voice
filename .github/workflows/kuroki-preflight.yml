@@ -34,3 +34,25 @@ jobs:
           echo "Singer configuration files:"
           find extracted -type f \( -iname 'dsconfig.yaml' -o -iname 'dsconfig.yml' -o -iname '*.yaml' -o -iname '*.json' -o -iname '*.dll' \) | sed 's#^extracted/##' | head -100
           echo "No model files are uploaded as artifacts."
+      - name: Install pinned OpenUtau-Chiaki CLI and inspect Kuroki phonemizer
+        run: |
+          curl -fL --retry 3 -o openutau-chiaki-cli.tar.gz \
+            https://github.com/chiakich/OpenUtau-chiaki/releases/download/v1.4.0/OpenUtau-Chiaki-cli-linux-x64.tar.gz
+          echo "cd8a89a7447ec4097170bf980ca96b4adccf3215c8e1e1298888cbd9f1cde3c8  openutau-chiaki-cli.tar.gz" | sha256sum -c
+          mkdir -p build/openutau
+          tar -xzf openutau-chiaki-cli.tar.gz -C build/openutau
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          test -n "$CLI"
+          chmod +x "$CLI"
+          SINGER="$(find extracted -maxdepth 3 -type f -name dsconfig.yaml | grep -v '/dsdur/' | grep -v '/dspitch/' | grep -v '/dsvariance/' | head -n 1 | xargs dirname)"
+          test -f "$SINGER/dsconfig.yaml"
+          mkdir -p build/openutau/Plugins
+          cp "$SINGER"/_phonemizers/*.dll build/openutau/Plugins/
+          echo "=== Kuroki singer config ==="
+          cat "$SINGER/dsconfig.yaml"
+          echo "=== nJokis phonemizer credits ==="
+          cat "$SINGER/_phonemizers/phonemizer_credits_and_info.txt"
+          echo "=== Available phonemizers ==="
+          "$CLI" phonemizers --singer "$SINGER" | tee build/kuroki-phonemizers.json
+          echo "=== Plugin files loaded ==="
+          ls -lh build/openutau/Plugins
