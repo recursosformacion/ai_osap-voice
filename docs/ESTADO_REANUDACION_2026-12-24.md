@@ -160,5 +160,70 @@ fonemizador, modelo acústico, predictor de pitch y vocoder.
 Se añadió una prueba de integración para recorrer las cuatro combinaciones de
 voz/estrofa catalana y verificar que las nueve elisiones conocidas se conservan
 como eventos musicales únicos durante la exportación experimental. No se
-declara aún validada su pronunciación. La prueba de CI de este cambio está en
-curso al cerrar esta actualización.
+declara aún validada su pronunciación. La prueba de CI terminó correctamente; el resultado detallado y sus límites se documentan en la actualización siguiente.
+
+
+## Actualización 2026-12-26: prueba real de las nueve elisiones
+
+La prueba completa de CI ha terminado correctamente en el commit
+`6121e17f34cda0bf907a563dbbad3b2e21b359b3`:
+
+- Workflow «DiffSinger intelligibility comparison», run `51933866012`,
+  resultado `success`.
+- El paso «Phonemize and render all nine real Catalan elisions» ha pasado.
+- Se han procesado las nueve elisiones reales de la partitura, en ocho clips
+  (dos elisiones comparten el compás 1 de Voz 1).
+- Para cada elisión, el informe comprueba una sola nota con el texto unido,
+  una secuencia de al menos dos fonemas, ausencia de errores del fonemizador
+  y WAV generado.
+- Los ocho WAV de elisiones se han generado en CPU a 44,1 kHz, mono, con una
+  duración aproximada de 2,76–2,77 s cada uno.
+- También han pasado los 69 tests unitarios y la evaluación G2P catalana.
+
+Artefacto reproducible de Actions:
+`diffsinger-chiaki-phoneme-alignment-test`, artifact `17906796396`.
+Incluye los ocho WAV, los proyectos USTX, los JSON de fonemización y
+`build/elisions/diagnostic.json`, con las duraciones predichas por fonema.
+
+### Resultado fonético observado
+
+Las secuencias que el fonemizador catalán ha producido son:
+
+| Compás / voz / letra | Texto unido | Fonemas CHiAKi |
+|---|---|---|
+| c.1, Voz 1, letra 1 | `treal` | `ca/t ca/r ca/e ca/a ca/l` |
+| c.1, Voz 1, letra 1 | `tao` | `ca/t ca/a ca/o` |
+| c.5, Voz 1, letra 1 | `trees` | `ca/t ca/r ca/e ca/e ca/s` |
+| c.11, Voz 1, letra 1 | `queens` | `ca/k ca/e ca/e ca/n ca/s` |
+| c.11, Voz 2, letra 1 | `queens` | `ca/k ca/e ca/e ca/n ca/s` |
+| c.17, Voz 1, letra 3 | `queens` | `ca/k ca/e ca/e ca/n ca/s` |
+| c.34, Voz 1, letra 3 | `traom` | `ca/t ca/r ca/a ca/o ca/m` |
+| c.17, Voz 2, letra 3 | `queens` | `ca/k ca/e ca/e ca/n ca/s` |
+| c.34, Voz 2, letra 3 | `traom` | `ca/t ca/r ca/a ca/o ca/m` |
+
+La duración de las vocales no sigue un reparto fijo 30/70. En los casos
+`treal`, `trees` y `queens`, la primera vocal recibe aproximadamente
+66–74 % del tiempo vocálico y la segunda 26–34 %. En `tao` el reparto es
+56/44; en `traom`, 51/49 y 57/43 según la voz. Por tanto, no se debe
+imponer todavía una regla global 30/70: primero hay que validar la
+pronunciación y el acento de cada caso.
+
+### Qué demuestra y qué no demuestra
+
+**Demostrado técnicamente:** el exportador puede unir los componentes de cada
+elisión en una sola nota musical; el fonemizador catalán CHiAKi produce una
+secuencia concreta sin errores; DiffSinger renderiza los ocho clips WAV.
+No se han creado ataques musicales adicionales para separar los componentes.
+
+**Todavía no demostrado:** que cada secuencia sea fonéticamente correcta en
+catalán cantado, que la duración de las vocales sea la musicalmente adecuada
+o que la voz resulte inteligible. La salida `queens`, por ejemplo, contiene
+dos fonemas `ca/e`; su adecuación a la sinalefa concreta debe revisarse
+lingüística y auditivamente, no darse por válida solo porque el motor no
+devuelva errores.
+
+La política de producción debe seguir siendo conservadora: la elisión
+experimental no se convierte aún en el comportamiento por defecto. El paso
+siguiente es escuchar y comparar los fragmentos concretos, comprobar la
+transición entre vocales y consonantes y decidir si hacen falta transcripciones
+fonéticas explícitas por caso.
