@@ -135,3 +135,30 @@ Se han añadido pruebas unitarias y de integración sobre el MusicXML real
 `12 canço de la verge.musicxml`. Pendiente: verificar CI y diseñar la realización
 fonética de las elisiones sin inventar ataques ni alterar la duración musical.
 El archivo disponible es MusicXML sin comprimir; no se presupone acceso al original.
+
+
+## Actualización 2026-12-26: comentarios sobre elisiones y calidad vocal
+
+Se revisó el workflow real de render. El comando CPU utiliza actualmente
+`--steps 20 --steps-variance 40 --steps-pitch 10`, `--runner cpu` y
+`--load-pitch untuned`. Es una configuración orientada a mantener viable el
+tiempo de ejecución en CPU; todavía no hay una comparación controlada que
+demuestre cuánto mejora el audio al aumentar los pasos.
+
+No debe describirse `--load-pitch untuned` como prueba de que DiffSinger
+renderiza una curva plana. La salida de fonemización inspeccionada declara
+`acoustic_flat_pitch: false`; además, DiffSinger dispone de predicción de pitch
+y de expresiones/curvas de pitch. Falta comprobar específicamente qué hace la
+opción CLI `--load-pitch` en la versión fijada, antes de cambiarla.
+
+El render de CI usa un único banco CHiAKi v1.8.3, así que actualmente no hay
+selección de timbre por cuerda. El fonemizador catalán sí está instalado y
+funciona sin errores en las pruebas; eso no demuestra por sí solo la calidad
+acústica ni la cobertura lingüística del modelo. Deben evaluarse por separado
+fonemizador, modelo acústico, predictor de pitch y vocoder.
+
+Se añadió una prueba de integración para recorrer las cuatro combinaciones de
+voz/estrofa catalana y verificar que las nueve elisiones conocidas se conservan
+como eventos musicales únicos durante la exportación experimental. No se
+declara aún validada su pronunciación. La prueba de CI de este cambio está en
+curso al cerrar esta actualización.
