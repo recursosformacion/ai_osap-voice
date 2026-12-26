@@ -111,6 +111,15 @@ def build_score(
     warnings: list[str] = []
     unverified_word_tokens = 0
     word_group_count = 0
+    # A word spanning an elided event cannot be exported independently:
+    # placing it as a whole would bypass the multi-component safety check.
+    multi_component_events = {
+        int(syllable["event_index"])
+        for syllable in syllables
+        if syllable.get("event_index") is not None
+        and len([fragment for fragment in (syllable.get("lyric_fragments") or [])
+                 if str(fragment.get("text") or "").strip()]) > 1
+    }
     if use_word_level_lyrics:
         for word in prepared.get("words") or []:
             if (not word.get("complete", False)
@@ -120,6 +129,10 @@ def build_score(
             word_text = str(word.get("text") or "").strip()
             event_indices = [int(value) for value in (word.get("event_indices") or [])]
             if not word_text or not event_indices:
+                continue
+            if multi_component_events.intersection(event_indices):
+                warnings.append(f"Word {word_text!r} touches a multi-component event; "
+                                "word-level placement is disabled for this word.")
                 continue
             first_event = event_indices[0]
             if first_event in word_starts or first_event in word_continuations:
@@ -279,7 +292,7 @@ def build_score(
                 for item in (word.get("syllable_components") or [])
                 if str(item.get("text") or "").strip()
             ]
-            if word_text and note_indices:
+            if word_text and note_indices and not multi_component_events.intersection(event_indices):
                 word_groups.append({
                     "text": word_text,
                     "event_indices": event_indices,
