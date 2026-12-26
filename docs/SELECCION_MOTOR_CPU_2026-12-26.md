@@ -153,7 +153,7 @@ Se ha descargado el archivo oficial `Kuroki Kasori DS nJ-0.2.1 β` desde el enla
 - El modelo acústico es `nJokis_AC_102.onnx`, sample rate 44.1 kHz, hop size 512, con pitch/duration/variance auxiliares.
 - Para el primer render se instaló el vocoder que el banco declara: `nsf_hifigan_44.1k_hop512_128bin_2024.02`. El CLI tuvo que recibirlo en la carpeta `dsvocoder` del singer para resolverlo en el entorno aislado.
 - Render completado en **CPU**, con 20 pasos acústicos, 40 de variación, 10 de pitch, seed 1 y pitch untuned. WAV mono PCM 16-bit, 44.1 kHz, 14.50 segundos, 1,278,732 bytes.
-- El análisis automático de las cinco notas sostenidas encuentra F0 mediana aproximada de 261, 293, 330, 349 y 393 Hz, coherente con las alturas MIDI solicitadas. Esto acredita estabilidad de altura en la prueba, no calidad tímbrica.
+- El análisis automático inicial solo comparó la F0 mediana de cada una de las cinco notas sostenidas (aprox. 261, 293, 330, 349 y 393 Hz) con las alturas MIDI solicitadas. **No midió la estabilidad temporal dentro de cada nota**: una mediana correcta puede ocultar oscilaciones, deriva o vibrato excesivo. En la escucha del usuario, la pronunciación resulta razonable para fonemas sencillos, pero el tono no es suficientemente estable y podría producir desafinación al cantar una melodía. Por tanto, Kuroki sigue siendo un candidato experimental, no una voz aprobada.
 
 ### Artefacto de prueba
 
