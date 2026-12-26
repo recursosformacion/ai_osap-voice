@@ -131,20 +131,39 @@ jobs:
               for note in part.get("notes", []):
                   print(f"note={note.get('lyric')!r} phonemes={note.get('phonemes')}")
           PY
-          "$CLI" render build/kuroki-es-diagnostic.ustx --singer "$SINGER" --runner cpu \
-            --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
-            --seed 1 --out build/kuroki-es-diagnostic.wav
-          python - <<'PY'
-          import wave
+          python -m pip install --disable-pip-version-check numpy
+          for PITCH_STEPS in 10 20 40; do
+            WAV="build/kuroki-es-pitch-"$"{PITCH_STEPS}.wav"
+            echo "=== CPU render with --steps-pitch "$"{PITCH_STEPS} ==="
+            "$CLI" render build/kuroki-es-diagnostic.ustx --singer "$SINGER" --runner cpu \
+              --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch "$PITCH_STEPS" \
+              --seed 1 --out "$WAV"
+            python - "$WAV" <<'PY'
+          import sys, wave
           from pathlib import Path
-          p = Path("build/kuroki-es-diagnostic.wav")
+          p = Path(sys.argv[1])
           if not p.exists() or p.stat().st_size < 10000:
-              raise SystemExit("Kuroki CPU render did not produce a usable WAV")
+              raise SystemExit(f"CPU render did not produce a usable WAV: {p}")
           with wave.open(str(p), "rb") as wav:
               frames, rate, channels = wav.getnframes(), wav.getframerate(), wav.getnchannels()
               if frames <= 0 or rate != 44100:
                   raise SystemExit(f"Invalid render: {frames=} {rate=}")
               print(f"PASS: {p.name}: {frames/rate:.2f}s, {rate}Hz, {channels} channel(s), {p.stat().st_size} bytes")
+          PY
+            python scripts/analyze_pitch_stability.py "$WAV" --steps-pitch "$PITCH_STEPS" \
+              --out "build/kuroki-pitch-"$"{PITCH_STEPS}-analysis.json"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          reports = [json.loads(Path(f"build/kuroki-pitch-{n}-analysis.json").read_text())
+                     for n in (10, 20, 40)]
+          print("\n=== COMPARISON: within-note pitch stability ===")
+          print("steps  vowel  median_error_cents  p90-p10_cents  std_cents  drift_cents/s")
+          for report in reports:
+              for row in report["notes"]:
+                  print(f"{row['steps_pitch']:>5}  {row['vowel']:>5}  {row['median_error_cents']:>18}  "
+                        f"{row['spread_p90_p10_cents']:>13}  {row['std_cents']:>9}  {row['drift_cents_per_s']:>14}")
           PY
       - name: Upload generated diagnostic audio only (never the voicebank)
         if: always()
@@ -152,7 +171,8 @@ jobs:
         with:
           name: kuroki-njokis-cpu-diagnostic
           path: |
-            build/kuroki-es-diagnostic.wav
+            build/kuroki-es-pitch-*.wav
             build/kuroki-es-diagnostic.ustx
             build/kuroki-es-phonemize.json
+            build/kuroki-pitch-*-analysis.json
           if-no-files-found: warn
