@@ -58,3 +58,78 @@ jobs:
           "$CLI" phonemizers --singer "$SINGER" | tee build/kuroki-phonemizers.json
           echo "=== Plugin files loaded ==="
           ls -lh build/openutau/Plugins
+      - name: Render Spanish vocalization diagnostic on CPU
+        run: |
+          CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
+          CONFIG="$(find extracted -maxdepth 2 -type f -name dsconfig.yaml -print -quit)"
+          SINGER="${CONFIG%/dsconfig.yaml}"
+          echo "=== Kuroki language inventory ==="
+          cat "$SINGER/lang/nJokis_AC_102.languages.json"
+          echo "=== Available vocoder assets ==="
+          find build/openutau -type f | grep -Ei 'vocoder|hifigan|nsf' | head -80 || true
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          notes = []
+          # Sustained pure vowels first: each lasts two quarter notes.
+          for lyric, tone in zip(("a", "e", "i", "o", "u"), (60, 62, 64, 65, 67)):
+              notes.append({"lyric": lyric, "tone": tone, "duration": 960})
+          # One-note syllables with a simple ascending/descending contour.
+          for lyric, tone in zip(("ma", "me", "mi", "mo", "mu", "la", "le", "li", "lo", "lu"),
+                                 (60, 62, 64, 65, 67, 67, 65, 64, 62, 60)):
+              notes.append({"lyric": lyric, "tone": tone, "duration": 480})
+          score = {
+              "name": "Kuroki nJokis Spanish vocalization diagnostic",
+              "bpm": 100,
+              "time_signature": [4, 4],
+              "start": 1920,
+              "singer": "Kuroki",
+              "phonemizer": "OpenUtau.Core.DiffSinger.DiffSingerNJokisPhonemizer",
+              "notes": notes,
+          }
+          Path("build").mkdir(exist_ok=True)
+          Path("build/kuroki-es-diagnostic.json").write_text(
+              json.dumps(score, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+          "$CLI" ustx build/kuroki-es-diagnostic.json --out build/kuroki-es-diagnostic.ustx
+          "$CLI" phonemize build/kuroki-es-diagnostic.ustx --singer "$SINGER" | tee build/kuroki-es-phonemize.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("build/kuroki-es-phonemize.json").read_text())
+          errors = list(p.get("errors", []))
+          for part in p.get("parts", []):
+              errors.extend(item for item in part.get("phonemes", []) if item.get("error"))
+          print(f"Phonemizer ok={p.get('ok')}, errors={len(errors)}")
+          if not p.get("ok") or errors:
+              raise SystemExit(f"nJokis phonemization failed: {errors[:10]}")
+          for part in p.get("parts", []):
+              for note in part.get("notes", []):
+                  print(f"note={note.get('lyric')!r} phonemes={note.get('phonemes')}")
+          PY
+          "$CLI" render build/kuroki-es-diagnostic.ustx --singer "$SINGER" --runner cpu \
+            --load-pitch untuned --steps 20 --steps-variance 40 --steps-pitch 10 \
+            --seed 1 --out build/kuroki-es-diagnostic.wav
+          python - <<'PY'
+          import wave
+          from pathlib import Path
+          p = Path("build/kuroki-es-diagnostic.wav")
+          if not p.exists() or p.stat().st_size < 10000:
+              raise SystemExit("Kuroki CPU render did not produce a usable WAV")
+          with wave.open(str(p), "rb") as wav:
+              frames, rate, channels = wav.getnframes(), wav.getframerate(), wav.getnchannels()
+              if frames <= 0 or rate != 44100:
+                  raise SystemExit(f"Invalid render: {frames=} {rate=}")
+              print(f"PASS: {p.name}: {frames/rate:.2f}s, {rate}Hz, {channels} channel(s), {p.stat().st_size} bytes")
+          PY
+      - name: Upload generated diagnostic audio only (never the voicebank)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kuroki-njokis-cpu-diagnostic
+          path: |
+            build/kuroki-es-diagnostic.wav
+            build/kuroki-es-diagnostic.ustx
+            build/kuroki-es-phonemize.json
+          if-no-files-found: warn
