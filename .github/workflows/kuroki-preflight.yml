@@ -44,7 +44,9 @@ jobs:
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           test -n "$CLI"
           chmod +x "$CLI"
-          SINGER="$(find extracted -maxdepth 2 -type f -name dsconfig.yaml | grep -v '/dsdur/' | grep -v '/dspitch/' | grep -v '/dsvariance/' | head -n 1 | xargs dirname)"
+          CONFIG="$(find extracted -maxdepth 2 -type f -name dsconfig.yaml -print -quit)"
+          test -n "$CONFIG"
+          SINGER="${CONFIG%/dsconfig.yaml}"
           test -f "$SINGER/dsconfig.yaml"
           mkdir -p build/openutau/Plugins
           cp "$SINGER"/_phonemizers/*.dll build/openutau/Plugins/
