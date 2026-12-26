@@ -18,7 +18,7 @@ jobs:
       - name: Download official Kuroki nJokis archive
         run: |
           python -m pip install --disable-pip-version-check gdown
-          gdown --fuzzy "https://drive.google.com/file/d/1xBWsGjOktDwcvdvBjAJ_RbhhizYFa9QK/view" --output Kuroki_Kasori_nJokis.rar
+          gdown "1xBWsGjOktDwcvdvBjAJ_RbhhizYFa9QK" --output Kuroki_Kasori_nJokis.rar
           test -s Kuroki_Kasori_nJokis.rar
           file Kuroki_Kasori_nJokis.rar
           sha256sum Kuroki_Kasori_nJokis.rar
