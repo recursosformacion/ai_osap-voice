@@ -4,6 +4,7 @@ import unittest
 
 import extract_score
 from prepare_lyrics import prepare
+from export_openutau import build_score
 from corpus_g2p import build_corpus
 
 
@@ -30,6 +31,28 @@ class SampleScoreTests(unittest.TestCase):
         self.assertTrue(elisions)
         self.assertTrue(any("tre" in item["components"] for item in elisions))
         self.assertEqual(prepared["phonemization"]["status"], "pending")
+
+    def test_real_elision_is_not_silently_exported_as_a_word(self):
+        extracted = extract_score.extract(
+            SAMPLE, part_choice="1", lyric_number=1, bpm=90,
+            first_measure=1, measure_count=8, language="ca",
+        )
+        prepared = prepare(extracted)
+        with self.assertRaisesRegex(ValueError, "Elision"):
+            build_score(extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer")
+
+    def test_real_elision_experiment_is_explicit_and_traced(self):
+        extracted = extract_score.extract(
+            SAMPLE, part_choice="1", lyric_number=1, bpm=90,
+            first_measure=1, measure_count=8, language="ca",
+        )
+        score, report = build_score(
+            extracted, prepare(extracted), "Singers/Chiaki", "CatalanPhonemizer",
+            allow_unverified_elisions=True,
+        )
+        self.assertEqual(report["elision_policy"], "experimental_merge")
+        self.assertTrue(any("Experimental elision" in w for w in report["warnings"]))
+        self.assertTrue(score["notes"])
 
     def test_both_languages_extract_for_both_vocal_parts(self):
         for part_number, first_measure in (("1", 1), ("2", 11)):
