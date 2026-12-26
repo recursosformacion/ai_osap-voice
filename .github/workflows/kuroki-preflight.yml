@@ -60,6 +60,17 @@ jobs:
           ls -lh build/openutau/Plugins
       - name: Render Spanish vocalization diagnostic on CPU
         run: |
+          # Install the exact NSF-HiFiGAN dependency named by Kuroki's dsconfig.
+          curl -fL --retry 3 -o build/nsf_hifigan_2024.02.oudep \
+            https://github.com/openvpi/vocoders/releases/download/nsf-hifigan-44.1k-hop512-128bin-2024.02/nsf_hifigan_44.1k_hop512_128bin_2024.02.oudep
+          VOCODER_ID="$(unzip -p build/nsf_hifigan_2024.02.oudep oudep.yaml | sed -n 's/^id:[[:space:]]*//p' | tr -d "\r'\"")"
+          test -n "$VOCODER_ID"
+          VOCODER_DIR="$HOME/.local/share/OpenUtau/Dependencies/$VOCODER_ID"
+          mkdir -p "$VOCODER_DIR"
+          unzip -oq build/nsf_hifigan_2024.02.oudep -d "$VOCODER_DIR"
+          test -f "$VOCODER_DIR/vocoder.yaml"
+          echo "Installed CPU vocoder dependency: $VOCODER_ID"
+          cat "$VOCODER_DIR/vocoder.yaml"
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           CONFIG="$(find extracted -maxdepth 2 -type f -name dsconfig.yaml -print -quit)"
           SINGER="${CONFIG%/dsconfig.yaml}"
