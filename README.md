@@ -4,17 +4,20 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 
 ## Estado real
 
-- [x] Lectura de partes, notas, silencios y letra desde MusicXML.
-- [x] Selección de parte de la partitura y del idioma/texto alternativo.
-- [x] Compás leído automáticamente de la partitura.
-- [x] Tempo extraído cuando existe; posibilidad de fijar un tempo de ensayo.
-- [x] Línea temporal en pulsos y segundos, con tiempos relativos al fragmento y posición original.
-- [x] Preparación de sílabas, palabras, sinalefas/elisiones y prolongaciones melismáticas desde los eventos de la partitura.
-- [ ] Conversión automática fiable a fonemas IPA para catalán, español y latín.
-- [ ] Motor neuronal de canto y vocoder con licencia apta para redistribución/uso web.
-- [ ] Render WAV, mezcla con acompañamiento y prueba de rendimiento CPU.
+- [x] Lectura de MusicXML y MXL, selección de parte y variante de letra.
+- [x] Extracción de notas, silencios, alturas, duraciones, compás y tempo de ensayo.
+- [x] Conservación de límites silábicos, límites de palabra, elisiones y melismas.
+- [x] Preparación y trazabilidad de palabras/sílabas para la síntesis.
+- [x] Exportación experimental a OpenUtau-Chiaki / DiffSinger.
+- [x] Render WAV de prueba en CPU mediante GitHub Actions.
+- [x] Fonemización de prueba para catalán e inglés con los fonemizadores disponibles en CHiAKi.
+- [ ] G2P fiable y validado para todos los idiomas y contextos.
+- [ ] Tratamiento fonético validado de las elisiones en una única nota.
+- [ ] Evaluación auditiva sistemática de inteligibilidad, prosodia y naturalidad.
+- [ ] Mezcla final de varias voces con acompañamiento.
+- [ ] Evaluación de otros timbres/modelos y licencias para distribución.
 
-**Todavía no genera audio.** El extractor de partitura es la primera etapa; no se debe confundir con un sintetizador terminado.
+**Estado:** prototipo funcional que ya genera WAV en CPU. No es todavía un sintetizador coral de calidad de producción. Las elisiones siguen bloqueadas por defecto; la opción de fusión es experimental y no se debe confundir con pronunciación validada.
 
 ## Decisiones de producto
 
