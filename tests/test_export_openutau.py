@@ -81,6 +81,7 @@ class ExportOpenUtauTests(unittest.TestCase):
         extracted, prepared = sample()
         prepared["words"] = [{
             "text": "Singing", "event_indices": [0, 1], "complete": True,
+            "segmentation_source": "musicxml_syllabic",
         }]
         score, report = build_score(
             extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
@@ -91,7 +92,22 @@ class ExportOpenUtauTests(unittest.TestCase):
             {"lyric": "+", "tone": 64, "duration": 240},
             {"rest": 480},
         ])
-        self.assertEqual(report["lyric_rendering"], "word_level")
+        self.assertEqual(report["lyric_rendering"], "musicxml_word_groups")
+        self.assertEqual(report["word_group_count"], 1)
+
+    def test_single_unverified_musicxml_token_is_not_treated_as_a_word_group(self):
+        extracted, prepared = sample()
+        prepared["words"] = [{
+            "text": "Singing", "event_indices": [0, 1], "complete": True,
+            "segmentation_source": "musicxml_single_unverified",
+        }]
+        score, report = build_score(
+            extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer"
+        )
+        self.assertEqual(score["notes"][0]["lyric"], "Sing")
+        self.assertEqual(score["notes"][1]["lyric"], "ing")
+        self.assertEqual(report["word_group_count"], 0)
+        self.assertEqual(report["unverified_word_tokens"], 1)
 
     def test_incomplete_word_falls_back_to_score_syllables(self):
         extracted, prepared = sample()
@@ -103,22 +119,32 @@ class ExportOpenUtauTests(unittest.TestCase):
         )
         self.assertEqual(score["notes"][0]["lyric"], "Sing")
         self.assertEqual(score["notes"][1]["lyric"], "ing")
-        self.assertTrue(any("Incomplete MusicXML word" in item for item in report["warnings"]))
+        self.assertEqual(report["unverified_word_tokens"], 1)
+        self.assertTrue(any("lack confirmed word boundaries" in item for item in report["warnings"]))
 
     def test_refuses_multi_component_elision_by_default(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
-            {"text": "tre", "syllabic": "end"},
-            {"text": "al", "syllabic": "begin"},
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "al", "syllabic": "begin", "separator_before": "elision"},
         ]
         with self.assertRaisesRegex(ValueError, "Elision"):
             build_score(extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer")
 
+    def test_refuses_space_separated_words_sharing_one_note_event(self):
+        extracted, prepared = sample()
+        prepared["syllables"][0]["lyric_fragments"] = [
+            {"text": "foo", "syllabic": "single", "separator_before": None},
+            {"text": "bar", "syllabic": "single", "separator_before": "space"},
+        ]
+        with self.assertRaisesRegex(ValueError, "space-separated lyric fragments"):
+            build_score(extracted, prepared, "Singers/Chiaki", "EnglishPhonemizer")
+
     def test_explicit_elision_experiment_is_marked_in_report(self):
         extracted, prepared = sample()
         prepared["syllables"][0]["lyric_fragments"] = [
-            {"text": "tre", "syllabic": "end"},
-            {"text": "al", "syllabic": "begin"},
+            {"text": "tre", "syllabic": "end", "separator_before": None},
+            {"text": "al", "syllabic": "begin", "separator_before": "elision"},
         ]
         score, report = build_score(
             extracted, prepared, "Singers/Chiaki", "CatalanPhonemizer",

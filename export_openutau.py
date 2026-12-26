@@ -109,13 +109,13 @@ def build_score(
     word_starts: dict[int, str] = {}
     word_continuations: set[int] = set()
     warnings: list[str] = []
+    unverified_word_tokens = 0
+    word_group_count = 0
     if use_word_level_lyrics:
         for word in prepared.get("words") or []:
-            if not word.get("complete", False):
-                warnings.append(
-                    f"Incomplete MusicXML word {word.get('text')!r}; "
-                    "its syllables remain separate to avoid inventing missing text."
-                )
+            if (not word.get("complete", False)
+                    or word.get("segmentation_source") != "musicxml_syllabic"):
+                unverified_word_tokens += 1
                 continue
             word_text = str(word.get("text") or "").strip()
             event_indices = [int(value) for value in (word.get("event_indices") or [])]
@@ -128,6 +128,7 @@ def build_score(
                     "The exporter will not guess how to pronounce it."
                 )
             word_starts[first_event] = word_text
+            word_group_count += 1
             for event_index in event_indices[1:]:
                 if event_index in word_starts:
                     raise ValueError(
@@ -135,8 +136,14 @@ def build_score(
                         "the exporter will not guess how to pronounce the elision."
                     )
                 word_continuations.add(event_index)
+    if unverified_word_tokens:
+        warnings.append(
+            f"{unverified_word_tokens} MusicXML token(s) lack confirmed word boundaries; "
+            "they remain syllabic and are not joined automatically."
+        )
     notes: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
+    event_to_note_index: dict[int, int] = {}
     pending_tie: int | None = None
     last_sung = False
 
@@ -146,8 +153,10 @@ def build_score(
             continue
         midi = event.get("midi")
         if midi is None:
+            note_index = len(notes)
             notes.append({"rest": duration})
-            trace.append({"event_index": index, "kind": "rest", "duration_ticks": duration})
+            trace.append({"event_index": index, "note_index": note_index,
+                          "kind": "rest", "duration_ticks": duration})
             pending_tie = None
             last_sung = False
             continue
@@ -170,6 +179,16 @@ def build_score(
             elif use_word_level_lyrics and index in word_continuations:
                 lyric = "+"
             elif len(components) > 1:
+                has_elision = any(
+                    item.get("separator_before") == "elision"
+                    for item in (syllable.get("lyric_fragments") or [])
+                )
+                if not has_elision:
+                    raise ValueError(
+                        f"Multiple space-separated lyric fragments {components!r} share "
+                        f"one musical event at measure {event.get('measure')} (event {index}); "
+                        "the score must provide at least one note event per separate word."
+                    )
                 if not allow_unverified_elisions:
                     raise ValueError(
                         f"Elision at measure {event.get('measure')} (event {index}) "
@@ -185,10 +204,13 @@ def build_score(
                 lyric = components[0] if components else str(syllable.get("text") or "").strip()
             if not lyric:
                 raise ValueError(f"Empty lyric on musical event {index}.")
+            note_index = len(notes)
             item = {"lyric": lyric, "tone": int(midi), "duration": duration}
             notes.append(item)
+            event_to_note_index[index] = note_index
             trace.append({
-                "event_index": index, "kind": "lyric", "lyric": lyric,
+                "event_index": index, "note_index": note_index,
+                "kind": "lyric", "lyric": lyric,
                 "tone_midi": int(midi), "duration_ticks": duration,
                 "measure": event.get("measure"),
                 "recognition": (syllable.get("recognition") or {}).get("status"),
@@ -216,8 +238,10 @@ def build_score(
                 and event.get("tie") in ("continue", "stop")
                 and notes and "tone" in notes[-1]):
             notes[-1]["duration"] += duration
+            event_to_note_index[index] = len(notes) - 1
             trace.append({
-                "event_index": index, "kind": "tie-merged",
+                "event_index": index, "note_index": len(notes) - 1,
+                "kind": "tie-merged",
                 "duration_ticks": duration, "merged_into": len(notes) - 1,
             })
             if event.get("tie") == "stop":
@@ -225,9 +249,12 @@ def build_score(
             last_sung = True
             continue
 
+        note_index = len(notes)
         notes.append({"lyric": lyric, "tone": int(midi), "duration": duration})
+        event_to_note_index[index] = note_index
         trace.append({
-            "event_index": index, "kind": "continuation", "lyric": lyric,
+            "event_index": index, "note_index": note_index,
+            "kind": "continuation", "lyric": lyric,
             "tone_midi": int(midi), "duration_ticks": duration,
             "measure": event.get("measure"),
         })
@@ -236,6 +263,30 @@ def build_score(
         else:
             pending_tie = None
         last_sung = True
+
+    word_groups = []
+    if use_word_level_lyrics:
+        for word in prepared.get("words") or []:
+            if (not word.get("complete", False)
+                    or word.get("segmentation_source") != "musicxml_syllabic"):
+                continue
+            word_text = str(word.get("text") or "").strip()
+            event_indices = [int(value) for value in (word.get("event_indices") or [])]
+            note_indices = [event_to_note_index[value] for value in event_indices
+                            if value in event_to_note_index]
+            syllable_texts = [
+                str(item.get("text") or "").strip()
+                for item in (word.get("syllable_components") or [])
+                if str(item.get("text") or "").strip()
+            ]
+            if word_text and note_indices:
+                word_groups.append({
+                    "text": word_text,
+                    "event_indices": event_indices,
+                    "note_indices": note_indices,
+                    "syllables": syllable_texts,
+                    "measure_numbers": list(word.get("measure_numbers") or []),
+                })
 
     meter = extracted.get("meter") or {}
     quarter_beats = float(meter.get("quarter_beats_per_measure") or 0)
@@ -269,7 +320,10 @@ def build_score(
         "lead_in_ticks": start_tick,
         "event_count": len(events),
         "render_note_count": len(notes),
-        "lyric_rendering": ("word_level" if use_word_level_lyrics else "syllable_level"),
+        "lyric_rendering": ("musicxml_word_groups" if word_group_count else "syllable_level"),
+        "word_group_count": word_group_count,
+        "unverified_word_tokens": unverified_word_tokens,
+        "word_groups": word_groups,
         "elision_policy": (
             "experimental_merge" if allow_unverified_elisions else "refuse_multi_component"
         ),

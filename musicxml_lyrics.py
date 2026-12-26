@@ -55,9 +55,22 @@ def _lyric_payload(note_node: ET.Element, lyric_number: int) -> dict[str, Any] |
         elif name == "elision":
             pending_elision = True
         elif name == "text":
-            fragments.append({"text": child.text or "", "syllabic": pending_syllabic,
-                              "separator_before": "elision" if pending_elision else
-                                                  ("space" if fragments else None)})
+            # A literal whitespace boundary ends a lexical word; it is not an
+            # elision. Keep the original raw text in lyric_markup, but expose
+            # each whitespace-delimited token as a separate lexical fragment.
+            tokens = (child.text or "").split()
+            for token_index, token in enumerate(tokens):
+                separator = (
+                    "elision" if pending_elision and token_index == 0
+                    else "space" if fragments or token_index > 0
+                    else None
+                )
+                fragments.append({
+                    "text": token,
+                    "syllabic": pending_syllabic if token_index == 0 else "single",
+                    "separator_before": separator,
+                    "syllabic_inferred": token_index > 0,
+                })
             pending_elision = False
             pending_syllabic = None
     if not fragments:

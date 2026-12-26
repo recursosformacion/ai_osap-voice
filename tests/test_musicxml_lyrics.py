@@ -53,7 +53,7 @@ class MusicXmlLyricsTests(unittest.TestCase):
         self.assertEqual([x["separator_before"] for x in payload["lyric_fragments"]],
                          [None, "elision", "elision"])
 
-    def test_plain_space_inside_text_is_not_an_elision(self):
+    def test_plain_space_inside_text_is_a_word_boundary_not_an_elision(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "score.musicxml"
             self.write_xml(path)
@@ -61,7 +61,11 @@ class MusicXmlLyricsTests(unittest.TestCase):
         payload = result[(1, 1.0, 1.0, 62)][0]
         self.assertEqual(payload["text"], "foo bar,")
         self.assertFalse(payload["is_elision"])
-        self.assertEqual(len(payload["lyric_fragments"]), 1)
+        self.assertEqual([x["text"] for x in payload["lyric_fragments"]], ["foo", "bar,"])
+        self.assertEqual([x["separator_before"] for x in payload["lyric_fragments"]],
+                         [None, "space"])
+        self.assertEqual(payload["lyric_fragments"][1]["syllabic"], "single")
+        self.assertTrue(payload["lyric_fragments"][1]["syllabic_inferred"])
 
     def test_selects_requested_lyric_number(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -246,6 +246,10 @@ def prepare(data: dict[str, Any],
                 component_text = str(fragment.get("text", "")).strip()
                 if not component_text:
                     continue
+                if fragment.get("separator_before") == "space":
+                    # A literal space is a lexical boundary, never a synalepha.
+                    # Close any prior word before processing the next token.
+                    close_word(incomplete=open_word is not None)
                 append_lexical_component(
                     component_text,
                     fragment.get("syllabic") or syllabic,
