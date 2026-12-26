@@ -1,6 +1,6 @@
 # AI OSAP Voice — síntesis coral
 
-Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pistas de voz cantada, sincronizadas con el compás y el acompañamiento.
+Prototipo para convertir una partitura MusicXML/MXL con letra en pistas de voz cantada sincronizadas. El objetivo es procesar las partes SATB juntas, conservar una pista independiente por parte y producir una mezcla de ensayo. La primera lengua a validar es el catalán; el objetivo lingüístico completo incluye también castellano, inglés, francés, alemán e italiano.
 
 ## Estado real
 
@@ -11,29 +11,35 @@ Prototipo para convertir una partitura MusicXML/MXL con letra en una o varias pi
 - [x] Exportación experimental a OpenUtau-Chiaki / DiffSinger.
 - [x] Render WAV de prueba en CPU mediante GitHub Actions.
 - [x] Fonemización de prueba para catalán e inglés con los fonemizadores disponibles en CHiAKi.
+- [ ] Síntesis SATB simultánea, con pistas separadas y mezcla sincronizada.
+- [ ] Banco autorizado y calidad de canto validada para catalán.
+- [ ] Validación lingüística y auditiva de castellano, inglés, francés, alemán e italiano.
 - [ ] G2P fiable y validado para todos los idiomas y contextos.
 - [ ] Tratamiento fonético validado de las elisiones en una única nota.
 - [ ] Evaluación auditiva sistemática de inteligibilidad, prosodia y naturalidad.
 - [ ] Mezcla final de varias voces con acompañamiento.
 - [ ] Evaluación de otros timbres/modelos y licencias para distribución.
 
-**Estado:** prototipo funcional que ya genera WAV en CPU. No es todavía un sintetizador coral de calidad de producción. Las elisiones siguen bloqueadas por defecto; la opción de fusión es experimental y no se debe confundir con pronunciación validada.
+**Estado:** el extractor acepta MusicXML/MXL y el puente exporta partituras experimentales para OpenUtau. Hay renders técnicos en CPU, pero no hay todavía un sintetizador coral aprobado para producción ni una función SATB completa. El único archivo musical incluido tiene dos partes vocales y dos de teclado; no constituye una prueba SATB. Las elisiones siguen bloqueadas por defecto; la opción de fusión es experimental y no se debe confundir con pronunciación validada.
 
 **Resultado de la evaluación auditiva de CHiAKi (26-12-2026):** el usuario informa de que en las pruebas no se aprecia vocalización y el timbre resulta desagradable. CHiAKi queda descartado como voz de referencia/producción. Los renders anteriores solo acreditan funcionamiento técnico de exportación, fonemización y generación de WAV; no acreditan calidad musical.
 
 **Política de producto e infraestructura:** Voice será gratuito y se ejecutará exclusivamente en CPU. No utilizará la máquina GPU contratada para la opción de pago ni dependerá de servicios externos de síntesis de pago. La selección de voz requiere revisar por separado las licencias del motor, los pesos, el vocoder, los datos y el banco de voz. La evaluación actual está documentada en [docs/SELECCION_MOTOR_CPU_2026-12-26.md](docs/SELECCION_MOTOR_CPU_2026-12-26.md).\n\n**Prueba técnica Kuroki nJokis (26-12-2026):** descarga e integridad del banco verificadas; complementos nJokis cargados; fonemización española de vocales y sílabas sin errores; render de 14,50 s completado en CPU a 44,1 kHz. La escucha humana del timbre sigue pendiente. El modelo no declara catalán y el vocoder utilizado tiene licencia CC BY-NC-SA 4.0; por tanto, no es una selección de producción ni autorización de despliegue. Véase el informe de evaluación enlazado arriba.
 
+La compatibilidad de una lengua se habilitará solo cuando su pronunciación y su resultado cantado se hayan evaluado; no basta con que un fonemizador acepte el texto. El orden de trabajo y las condiciones de aceptación están en [PROMPT.md](PROMPT.md).
+
 ## Decisiones de producto
 
 El usuario podrá elegir:
-1. **Banco de voz / timbre de cantante** (por ejemplo, soprano, tenor, bajo o una voz instalada). Esta elección pertenece al sintetizador y aún no está conectada.
-2. **Tempo de ensayo (BPM)**, si quiere modificar el tempo indicado por la partitura.
+1. Lengua y variante/estrofa disponibles y validadas para la partitura.
+2. **Banco de voz / timbre de cantante** para las partes vocales, por ejemplo soprano, alto, tenor o bajo. Esta selección pertenece al sintetizador y aún no está conectada.
+3. **Tempo de ensayo (BPM)**, si quiere modificar el tempo indicado por la partitura.
 
-Además, cuando una partitura tenga varias líneas vocales, la aplicación permitirá elegir qué **parte de la partitura** se procesa (por ejemplo, Voz 1 o Voz 2). Esto no es lo mismo que elegir el banco de voz que cantará esa parte.
+La primera meta de síntesis es procesar simultáneamente las partes vocales SATB solicitadas, conservar cada una como pista y mezclarlas sin perder la alineación con la partitura. Elegir una **parte de la partitura** (por ejemplo, para una prueba aislada) no es lo mismo que elegir el banco de voz que la interpretará.
 
 El usuario **no selecciona el compás**. Se lee de MusicXML y se conserva automáticamente. Así evitamos que un dato musical de la propia partitura pueda introducirse mal o desincronizar el resultado.
 
-La partitura puede contener varios textos alternativos. En esta canción hay cuatro variantes: catalán (números MusicXML 1 y 3) e inglés (2 y 4). La interfaz debe ofrecer idioma y variante/estrofa, no obligar al usuario a conocer los números internos de MusicXML. El perfil registra todos los números disponibles; si no se selecciona una variante, el idioma utiliza la primera como predeterminada.
+La partitura puede contener varios textos alternativos. En la canción de ejemplo hay cuatro variantes: catalán (números MusicXML 1 y 3) e inglés (2 y 4). La interfaz debe ofrecer idioma y variante/estrofa, no obligar al usuario a conocer los números internos de MusicXML. El perfil registra los números disponibles; si no se selecciona una variante, el idioma utiliza la primera como predeterminada. El soporte actual del ejemplo no implica que el motor ya esté validado para cantar esos idiomas.
 
 ## Requisitos
 
