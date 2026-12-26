@@ -81,6 +81,11 @@ jobs:
           CLI="$(find build/openutau -type f -name OpenUtau.Cli | head -n 1)"
           CONFIG="$(find extracted -maxdepth 2 -type f -name dsconfig.yaml -print -quit)"
           SINGER="${CONFIG%/dsconfig.yaml}"
+          # Embed the exact declared vocoder beside the singer so CLI PathManager
+          # cannot resolve a different per-user dependency directory.
+          mkdir -p "$SINGER/dsvocoder"
+          cp -a "$VOCODER_DIR"/. "$SINGER/dsvocoder"/
+          test -f "$SINGER/dsvocoder/vocoder.yaml"
           echo "=== Kuroki language inventory ==="
           cat "$SINGER/lang/nJokis_AC_102.languages.json"
           echo "=== Available vocoder assets ==="
